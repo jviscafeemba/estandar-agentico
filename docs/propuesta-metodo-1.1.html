@@ -1,0 +1,551 @@
+<title>Método agéntico EMBA 1.1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Propuesta para el equipo: misma familia visual que la guía 1.0. Una columna de lectura; tablas y flujo a 960px. */
+:root {
+  --tinta: #17232b;
+  --tinta-suave: #4b5a64;
+  --fondo: #f6f8f9;
+  --superficie: #ffffff;
+  --linea: #d8e0e4;
+  --acento: #0e5f6e;
+  --acento-tenue: #e2f0f2;
+  --alerta: #8a3a12;
+  --alerta-fondo: #fbe9df;
+  --f-titulo: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-texto: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --tinta: #e3eaee; --tinta-suave: #a3b2bb; --fondo: #11181d; --superficie: #18222a; --linea: #2c3a43;
+    --acento: #6cc4d2; --acento-tenue: #173640; --alerta: #f0a77c; --alerta-fondo: #3a2216;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --tinta: #e3eaee; --tinta-suave: #a3b2bb; --fondo: #11181d; --superficie: #18222a; --linea: #2c3a43;
+  --acento: #6cc4d2; --acento-tenue: #173640; --alerta: #f0a77c; --alerta-fondo: #3a2216;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--fondo); color: var(--tinta);
+  font: 400 16px/1.6 var(--f-texto);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.pagina { max-width: 960px; margin: 0 auto; padding-block: 40px 72px; display: flex; flex-direction: column; gap: 52px; }
+.lectura { max-width: 68ch; display: flex; flex-direction: column; gap: 12px; }
+h1, h2, h3 { font-family: var(--f-titulo); line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 4.5vw, 2.75rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.5rem; font-weight: 600; }
+h3 { font-size: 1.0625rem; font-weight: 600; }
+p { margin: 0; }
+section { display: flex; flex-direction: column; gap: 16px; }
+.etiqueta { font: 500 0.75rem/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--acento); }
+.suave { color: var(--tinta-suave); }
+code { font-family: var(--f-mono); font-size: 0.85em; background: var(--acento-tenue); padding: 1px 5px; border-radius: 3px; }
+.ficha { display: flex; flex-direction: column; gap: 20px; border-bottom: 2px solid var(--tinta); padding-bottom: 28px; }
+.ficha dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 24px; margin: 0; }
+.ficha dt { font: 500 0.7rem/1.4 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--tinta-suave); }
+.ficha dd { margin: 2px 0 0; font-weight: 500; }
+.lede { font-size: 1.125rem; max-width: 68ch; }
+.ideas { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1px; background: var(--linea); border: 1px solid var(--linea); }
+.ideas > div { background: var(--superficie); padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+.ideas b { font: 600 1rem/1.3 var(--f-titulo); }
+.ideas span { font-size: 0.9375rem; color: var(--tinta-suave); }
+.tabla { overflow-x: auto; border: 1px solid var(--linea); background: var(--superficie); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--linea); }
+tr:last-child td { border-bottom: 0; }
+th { font: 500 0.72rem/1.3 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--tinta-suave); background: var(--fondo); }
+td.num, th.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pts { display: inline-grid; place-items: center; min-width: 2.1em; height: 2.1em; padding: 0 6px; border-radius: 50%; border: 1.5px solid var(--acento); color: var(--acento); font: 600 0.9rem/1 var(--f-mono); }
+.si { color: var(--acento); font-weight: 600; }
+.no { color: var(--tinta-suave); }
+.matriz td, .matriz th { text-align: center; }
+.matriz td:first-child, .matriz th:first-child { text-align: left; }
+.flujo { list-style: none; margin: 0; padding: 0; display: grid; counter-reset: paso; }
+.flujo li { counter-increment: paso; display: grid; grid-template-columns: 44px 1fr; gap: 2px 14px; position: relative; padding-bottom: 20px; }
+.flujo li::before {
+  content: counter(paso); grid-row: 1 / span 2;
+  width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  font: 600 0.85rem/1 var(--f-mono); color: var(--acento); background: var(--superficie); border: 1.5px solid var(--acento);
+  position: relative; z-index: 1;
+}
+.flujo li::after { content: ""; position: absolute; left: 15.5px; top: 32px; bottom: 0; width: 1.5px; background: var(--linea); }
+.flujo li:last-child::after { display: none; }
+.flujo li.persona::before { background: var(--acento); color: var(--superficie); }
+.flujo p { color: var(--tinta-suave); font-size: 0.9375rem; max-width: 70ch; }
+.dialogo { border: 1px solid var(--linea); background: var(--superficie); border-radius: 6px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; max-width: 68ch; }
+.dialogo .quien { font: 500 0.72rem/1 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--tinta-suave); }
+.dialogo .boton { align-self: flex-start; font: 500 0.85rem/1 var(--f-texto); color: var(--superficie); background: var(--acento); padding: 8px 12px; border-radius: 4px; }
+.par { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+ul.lista, ol.lista { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 8px; }
+.nota { border-left: 3px solid var(--acento); padding: 4px 0 4px 14px; color: var(--tinta-suave); font-size: 0.9375rem; max-width: 70ch; }
+.urgente { border: 1px solid var(--alerta); background: var(--alerta-fondo); border-radius: 6px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.urgente .etiqueta { color: var(--alerta); }
+.decisiones { counter-reset: d; list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; background: var(--linea); border: 1px solid var(--linea); }
+.decisiones li { counter-increment: d; background: var(--superficie); padding: 14px 18px; display: grid; grid-template-columns: 32px 1fr; gap: 4px 12px; }
+.decisiones li::before { content: counter(d); font: 600 0.95rem/1.5 var(--f-mono); color: var(--acento); grid-row: 1 / span 2; }
+.decisiones span { color: var(--tinta-suave); font-size: 0.9375rem; }
+dl.glosario { display: grid; grid-template-columns: minmax(140px, max-content) 1fr; gap: 10px 20px; margin: 0; max-width: 80ch; }
+dl.glosario dt { font-weight: 600; }
+dl.glosario dd { margin: 0; color: var(--tinta-suave); }
+@media (max-width: 560px) { dl.glosario { grid-template-columns: 1fr; gap: 2px; } dl.glosario dd { margin-bottom: 10px; } }
+footer { border-top: 1px solid var(--linea); padding-top: 20px; font-size: 0.875rem; color: var(--tinta-suave); }
+</style>
+
+<div class="pagina">
+
+  <header class="ficha">
+    <span class="etiqueta">Propuesta · borrador para decidir</span>
+    <h1>Método agéntico EMBA 1.1</h1>
+    <p class="lede">Cómo desarrolla software EMBA con agentes de IA. Está pensado para que lo use alguien que nunca usó IA: la persona pide lo que necesita con sus palabras, el agente estima el tamaño, propone el camino y avisa en cada momento qué sigue. La persona decide y aprueba; el agente hace el trabajo y los controles cuidan que nada se salte.</p>
+    <div class="urgente">
+      <span class="etiqueta">Esto es una propuesta, no una guía</span>
+      <p>Describe cómo funcionaría la 1.1. Buena parte todavía no existe: la tabla de habilidades marca qué hay hoy. Hasta que se apruebe y se construya, rige la guía del método 1.0.</p>
+    </div>
+    <dl>
+      <div><dt>Fecha</dt><dd>03/12/2026</dd></div>
+      <div><dt>Versión vigente</dt><dd>1.0, congelada el 19/11/2026</dd></div>
+      <div><dt>Evidencia</dt><dd>ai-desempeno, C-00 a C-14</dd></div>
+      <div><dt>Primera prueba</dt><dd>Rehacer el frontend de ai-desempeno</dd></div>
+      <div><dt>Contacto</dt><dd>Joaquín Viscafe (Desarrollo)</dd></div>
+    </dl>
+  </header>
+
+  <section>
+    <span class="etiqueta">Por qué</span>
+    <h2>El problema que resuelve</h2>
+    <div class="lectura">
+      <p>Los agentes escriben código muy rápido, pero sin estructura producen errores con la misma confianza con la que producen aciertos: dan por buena una prueba que no prueba nada, inventan una regla de negocio o tocan algo que no debían. El método no confía en que el agente acierte: pone controles donde un error es más barato de atrapar.</p>
+      <p>El punto más barato es antes del código. En ai-desempeno, la revisión de las specs atrapó 36 hallazgos marcados como graves antes de escribir una línea; por ejemplo, un redondeo que convertía un 50 exacto en 49,99 y un formulario de ingreso vulnerable a un ataque conocido. Ningún error grave conocido llegó al producto.</p>
+      <p class="suave">Una aclaración sobre la cifra: la gravedad la asignó el agente revisor y es un solo proyecto, con una sola persona. Muestra que el control sirve, no cuánto ahorra.</p>
+    </div>
+  </section>
+
+  <section>
+    <span class="etiqueta">Principios</span>
+    <h2>Seis reglas que ordenan todo</h2>
+    <div class="ideas">
+      <div><b>La persona decide, el agente hace</b><span>Qué se construye, cómo se ve y cuándo se une lo decide una persona. El agente propone y ejecuta.</span></div>
+      <div><b>Lo escrito manda</b><span>Lo que no está escrito en el plan o en la spec no se construye. Lo que se aprueba es lo que se construye.</span></div>
+      <div><b>Nada sin prueba</b><span>Cada requisito tiene una prueba que lo hace cumplir, y el agente no puede cambiarla por su cuenta.</span></div>
+      <div><b>Quien escribe no revisa</b><span>La spec y el código los revisa otro agente, con su propio contexto, que no vio cómo se hicieron.</span></div>
+      <div><b>El tamaño decide el camino</b><span>Un cambio de texto no recorre el mismo camino que un ABM. Cada pedido recibe un tamaño y el tamaño fija los pasos.</span></div>
+      <div><b>Solo datos ficticios</b><span>Los datos reales de personas nunca entran a una sesión de un agente. Se desarrolla y se mira con datos inventados. Es una norma que cumple la persona: ningún control automático lo verifica.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="etiqueta">Quién hace qué</span>
+    <h2>Personas y agentes</h2>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Quién</th><th>Qué hace</th><th>Qué no hace nunca</th></tr></thead>
+        <tbody>
+          <tr><td><b>Quien pide</b><br><span class="suave">el área usuaria o el dueño del sistema</span></td><td>Explica la necesidad, responde las preguntas y los supuestos, elige el diseño y mira el resultado</td><td>—</td></tr>
+          <tr><td><b>Desarrollador</b><br><span class="suave">trabaja con el agente</span></td><td>Hace el pedido, confirma el tamaño, aprueba spec y mirada en los cambios de hasta 5 y une</td><td>Pasar a un agente datos reales o secretos; escribir sus propios archivos de control</td></tr>
+          <tr><td><b>Líder técnico</b></td><td>Elige el nivel del proyecto; aprueba el plan, lo que queda fuera de alcance, los cambios de 8, la partición de los de 13, bajar un tamaño, las urgencias y los archivos de control</td><td>—</td></tr>
+          <tr><td><b>Agente coordinador</b></td><td>Conversa con la persona, estima, escribe la spec y los chequeos ocultos, lanza a los demás agentes, verifica por su cuenta y abre el PR</td><td>Escribir el código del cambio, aprobar, unir</td></tr>
+          <tr><td><b>Agente programador</b></td><td>Con solo la spec: pruebas que fallan, código que las hace pasar y verificación</td><td>Publicar, unir, cambiar pruebas sin permiso, tocar otro cambio</td></tr>
+          <tr><td><b>Agentes revisores</b></td><td>Revisan la spec y el código en una sesión limpia, contra la spec y los requisitos, no contra la explicación del autor</td><td>Corregir lo que revisan, ver la conversación del autor</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="nota"><b>Lo revisa siempre una persona,</b> sea cual sea el tamaño: seguridad, migraciones de datos, integraciones con otros sistemas y todo lo que no se puede deshacer. Una aprobación vale solo si la da la persona responsable en el chat del cambio; un «aprobado» reenviado desde otra sesión no cuenta.</div>
+    <div class="nota"><b>Una persona, varios roles.</b> En ai-desempeno una sola persona tuvo todos los roles. Con el equipo, quien aprueba los archivos de control y las urgencias no es quien trabaja con el agente: lo fija el archivo de dueños del repositorio (CODEOWNERS).</div>
+  </section>
+
+  <section>
+    <span class="etiqueta">Memoria del agente</span>
+    <h2>Los brains: dónde vive cada cosa</h2>
+    <p class="suave" style="max-width:68ch">El agente no recuerda nada entre sesiones. Lo que tiene que saber está escrito en un «brain»: un conjunto de documentos que lee antes de trabajar. Cada dato vive en un solo brain; los demás lo enlazan, nunca lo copian.</p>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Brain</th><th>Qué guarda</th><th>Dónde</th><th>Quién lo cambia</th></tr></thead>
+        <tbody>
+          <tr><td><b>De empresa</b></td><td>Normas comunes (flujo de trabajo, interfaz, secretos, CI, documentos fiscales), glosario del negocio, mapa de sistemas, clasificación de datos, decisiones de empresa y lecciones candidatas</td><td>Repositorio del método (<code>emba-brain</code>), instalado en cada máquina</td><td>Desarrollo, por PR, con un dueño por documento</td></tr>
+          <tr><td><b>De proyecto</b></td><td>Instrucciones para el agente, plan, requisitos, decisiones, mapa de experiencia, estilo visual, specs, pendientes numerados y manual de operación</td><td>El repositorio de cada proyecto (<code>AGENTS.md</code>, <code>docs/</code>, <code>openspec/</code>)</td><td>El equipo del proyecto</td></tr>
+          <tr><td><b>De cambio</b></td><td>Estado (en qué etapa va y qué espera a quién), aprobaciones, spec, capturas, costo y lecciones del cambio</td><td><code>docs/cambios/C-xx/</code> en el proyecto</td><td>El agente, con las aprobaciones de la persona</td></tr>
+          <tr><td><b>Personal</b> <span class="suave">(opcional)</span></td><td>Tablero de tareas del desarrollador, bitácora, enlaces a pendientes de cada proyecto</td><td>Carpeta propia de cada persona</td><td>Su dueño</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="par">
+      <ul class="lista">
+        <li><b>Cada documento de empresa tiene dueño y vencimiento.</b> Uno vencido no se usa como norma: se avisa a su dueño.</li>
+        <li><b>El agente lee solo lo que necesita.</b> Empieza por el índice y abre el documento que corresponde; no carga todo.</li>
+        <li><b>Lo verificable no se escribe, se controla.</b> Si una norma se puede comprobar, se convierte en un hook, una prueba o un paso del CI.</li>
+      </ul>
+      <ul class="lista">
+        <li><b>Nuevo en la 1.1: las lecciones suben.</b> Una lección de un proyecto que sirve a otros se propone al brain de empresa por PR al cerrar el cambio.</li>
+        <li><b>Nuevo en la 1.1: el estado del cambio.</b> Es lo que permite cortar sesiones sin perder el hilo y que el agente diga qué sigue.</li>
+        <li><b>A revisar:</b> los documentos del brain de empresa vencen el 27/01/2027.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <span class="etiqueta">Una vez por proyecto</span>
+    <h2>Arrancar un proyecto</h2>
+    <ol class="flujo">
+      <li><h3>Instalar el método</h3><p>Una guía de cinco pasos en la máquina del desarrollador. Al terminar, el agente confirma que todo quedó listo.</p></li>
+      <li class="persona"><h3>Elegir el nivel del proyecto</h3><p>Lo decide el líder técnico según el riesgo, no según el tamaño (tabla de niveles, más abajo).</p></li>
+      <li><h3>Preparar el repositorio</h3><p>El agente arma la estructura: instrucciones del proyecto, plan, requisitos, pendientes, CI. Los archivos de control (qué pruebas están protegidas, qué salidas se permiten) los escribe una persona.</p></li>
+      <li class="persona"><h3>Aprobar el plan</h3><p>El plan lista los cambios con su tamaño, qué puede ir en paralelo y los temas que nadie pide pero se esperan (diseño, accesibilidad, operación): cada uno se asigna a un cambio o queda fuera con el OK de una persona.</p></li>
+      <li class="persona"><h3>Decidir el mapa de experiencia</h3><p>Si el proyecto tiene pantallas: un inventario de todas, qué muestra cada una, para quién, qué sobra y qué falta, recorrido como cada rol. Se decide de una vez y se revisa en cada etapa grande.</p></li>
+    </ol>
+    <p class="nota">Quien recién empieza: cambios de tamaño 1 a 5 en un proyecto de nivel 2, hasta que haya cerrado algunos.</p>
+    <p class="nota">Por qué el mapa: en ai-desempeno, un pie de página con un mensaje técnico pasó por cinco cambios sin que nadie lo cuestionara. Mirar pantalla por pantalla deja cosas sin ver.</p>
+  </section>
+
+  <section>
+    <span class="etiqueta">Cada pedido</span>
+    <h2>Cómo se trabaja</h2>
+    <ol class="flujo">
+      <li class="persona"><h3>Pedir con sus palabras</h3><p>«Necesito un botón para exportar a Excel». No hace falta saber cómo se llama ningún paso.</p></li>
+      <li><h3>El agente estima y propone</h3><p>Asigna un tamaño, explica qué va a hacer, cuánto tarda y qué aprobaciones va a pedir.</p></li>
+      <li class="persona"><h3>Confirmar el tamaño</h3><p>La persona lo acepta o lo sube. Bajarlo lo aprueba el líder técnico.</p></li>
+      <li><h3>Recorrer las etapas</h3><p>El agente avanza solo entre aprobaciones. Cada respuesta termina con un botón con el paso siguiente.</p></li>
+      <li class="persona"><h3>Aprobar en los momentos marcados</h3><p>De una aprobación (unir) a cuatro (diseño, spec, mirada a mitad, unir), según el tamaño.</p></li>
+      <li><h3>Cerrar</h3><p>Al unir, el agente archiva la spec, anota lecciones y pendientes nuevos y registra el costo.</p></li>
+    </ol>
+    <div class="dialogo">
+      <span class="quien">Ejemplo · el agente responde al pedido</span>
+      <p>«Esto es tamaño <b>5</b>: agrega un botón que genera un archivo con los datos que ve cada rol. Escribo una spec corta, te la muestro, la construyo y te la doy para que uses la app con datos ficticios. Medio día. Te voy a pedir dos aprobaciones: la spec y la unión, después de mirarla.»</p>
+      <span class="boton">Arrancar la spec</span>
+    </div>
+    <div class="dialogo">
+      <span class="quien">Ejemplo · al abrir una sesión nueva</span>
+      <p>«C-14 espera tu aprobación de la spec. C-15 está construyéndose en otra sesión. C-16 está listo para mirar.»</p>
+      <span class="boton">Ver la spec de C-14</span>
+    </div>
+  </section>
+
+  <section>
+    <span class="etiqueta">Práctica</span>
+    <h2>Cómo pedir y qué hacer si algo falla</h2>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Pedido flojo</th><th>Pedido claro</th><th>Por qué</th></tr></thead>
+        <tbody>
+          <tr><td>«Mejorá la pantalla de evaluaciones»</td><td>«En evaluaciones, el jefe no ve a quién le falta evaluar. Quiero ver eso arriba de la lista»</td><td>Dice quién, qué problema y dónde</td></tr>
+          <tr><td>«Hacé un ABM de usuarios»</td><td>«RR. HH. necesita dar de alta, editar y desactivar usuarios, y saber quién cambió qué»</td><td>Dice para quién y qué tiene que quedar registrado</td></tr>
+          <tr><td>«Arreglá el error»</td><td>«Al guardar una evaluación con nota 50 aparece 49,99. Pasa siempre, con cualquier evaluador»</td><td>Da el caso que reproduce la falla</td></tr>
+          <tr><td>Pegar una planilla con datos de personas</td><td>Describir las columnas o usar un ejemplo inventado</td><td>Los datos reales nunca entran al chat</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Si pasa esto</th><th>Hago esto</th></tr></thead>
+        <tbody>
+          <tr><td>El agente dice que un control lo bloqueó</td><td>Leo el motivo. Si es legítimo, que lo anote con <code>reportar-bloqueo</code> y aviso al líder técnico. Nunca le pido que lo sortee</td></tr>
+          <tr><td>El agente pregunta algo que no sé</td><td>Contesto «no sé, lo consulto» y llevo la pregunta a quien pidió el cambio. El agente lo anota como supuesto abierto</td></tr>
+          <tr><td>Aparece un diálogo de permiso que no entiendo</td><td>Lo rechazo y pregunto en el chat qué intentaba hacer</td></tr>
+          <tr><td>El cambio crece o el agente sube el tamaño</td><td>Decido si sigo con el tamaño nuevo o parto el cambio; lo nuevo va a pendientes</td></tr>
+          <tr><td>La app no se ve como la spec</td><td>No uno. Digo qué difiere; el agente lo corrige o actualiza la spec con mi OK</td></tr>
+          <tr><td>La sesión avisa que se alargó</td><td>Acepto el relevo: sigo en una sesión nueva desde el estado escrito</td></tr>
+          <tr><td>El CI falla y el agente dice que «no es por el cambio»</td><td>No uno hasta ver el CI en verde sobre el último commit</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <span class="etiqueta">Nivel del proyecto</span>
+    <h2>No todo proyecto lleva todo</h2>
+    <p class="suave" style="max-width:68ch">El nivel es del proyecto y se elige una vez, según su riesgo. El tamaño es de cada cambio. El nivel fija la estructura que tiene el repositorio y el mínimo de controles; el tamaño fija qué etapas recorre cada cambio. Si los dos piden cosas distintas, manda el más exigente.</p>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Nivel</th><th>Cuándo</th><th>Lleva</th><th>Efecto en los cambios</th></tr></thead>
+        <tbody>
+          <tr><td><b>1 · Exploración</b></td><td>Prueba de concepto, script, análisis</td><td>Instrucciones cortas para el agente y una lista de pendientes</td><td>Hasta tamaño 3, directo a construir y entregar. Desde 5, spec en un documento simple</td></tr>
+          <tr><td><b>2 · Producto</b></td><td>App con usuarios y un equipo</td><td>Lo anterior, más decisiones de arquitectura, plan con temas transversales, CI y estilo visual si tiene pantallas</td><td>Como la tabla de tamaños; spec en un documento simple</td></tr>
+          <tr><td><b>3 · Plataforma</b></td><td>Crítica, con datos de personas, integraciones o producción</td><td>Lo anterior, más specs formales con OpenSpec, chequeos ocultos, mapa de experiencia y manual de operación</td><td>Desde tamaño 5: spec en OpenSpec y chequeos ocultos</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <span class="etiqueta">Tamaño</span>
+    <h2>Tamaño y lo que exige cada uno</h2>
+    <p class="suave" style="max-width:68ch">El tamaño se elige de la serie 0, 1, 2, 3, 5, 8, 13: los saltos crecen porque crece la incertidumbre. No son horas ni se suman para medir a nadie. El agente propone el número y la persona lo confirma. Esta es la única tabla de tamaños: las demás secciones remiten a ella.</p>
+    <div class="tabla">
+      <table class="matriz">
+        <thead><tr><th>Tamaño</th><th>Ejemplo</th><th>Etapas</th><th>Revisión</th><th>Mirada</th><th>Aprueba</th><th>Sesiones</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pts">0</span></td><td>Una pregunta, un prototipo para tirar</td><td>Ninguna: nada se une al producto</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="num">1</td></tr>
+          <tr><td><span class="pts">1</span></td><td>Cambiar el texto de un botón, quitar un pie de página</td><td>Construir y entregar; pruebas existentes en verde</td><td class="no">—</td><td>Captura</td><td>Desarrollador: unir</td><td class="num">1</td></tr>
+          <tr><td><span class="pts">2</span></td><td>Un arreglo chico</td><td>Lo del 1, con una prueba que muestra la falla antes del arreglo</td><td class="no">—</td><td>Captura</td><td>Desarrollador: unir</td><td class="num">1</td></tr>
+          <tr><td><span class="pts">3</span></td><td>Arreglo con lógica o ajuste de una pantalla</td><td>Lo del 2</td><td>De código</td><td>Captura</td><td>Desarrollador: unir</td><td class="num">1</td></tr>
+          <tr><td><span class="pts">5</span></td><td>Botón «Exportar a Excel»</td><td>Entender corto, spec, construir, entregar</td><td>Spec (1 ronda) y código</td><td>Usa la app antes de unir</td><td>Desarrollador: spec y unir</td><td class="num">2</td></tr>
+          <tr><td><span class="pts">8</span></td><td>ABM con modales, confirmaciones e historial de cambios</td><td>Las cuatro etapas completas</td><td>Spec (hasta 3 rondas) y código</td><td>A mitad y al final</td><td>Líder técnico: diseño, spec, mirada y unir</td><td class="num">4</td></tr>
+          <tr><td><span class="pts">13</span></td><td>Varias pantallas o un módulo</td><td>No se hace así: se parte en cambios de 8 o menos</td><td class="no">—</td><td class="no">—</td><td>Líder técnico: la partición</td><td class="no">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="par">
+      <div class="nota"><b>El riesgo sube el número.</b> Si toca permisos, datos personales o montos, es tamaño 5 como mínimo, aunque el cambio sea chico.</div>
+      <div class="nota"><b>La urgencia no es un tamaño.</b> Se marca aparte («2!») y la aprueba el líder técnico. Sigue el mismo camino, pero la revisión se hace después de unir, en un cambio de seguimiento obligatorio dentro de 48 h.</div>
+    </div>
+    <p class="suave" style="max-width:68ch">Si el cambio crece mientras se hace, el agente sube el número y avisa antes de seguir. Bajarlo lo aprueba el líder técnico. En nivel 1 y nivel 3 se aplica la regla del nivel cuando es más exigente.</p>
+  </section>
+
+  <section>
+    <span class="etiqueta">Etapas</span>
+    <h2>Cuatro etapas, cada una en su sesión</h2>
+    <p class="suave" style="max-width:68ch">Los pasos que no necesitan a una persona en el medio se hacen juntos. Las revisiones siguen siendo independientes: las hace otro agente dentro de la misma etapa. Cada etapa es una sesión que termina y deja su estado escrito; así ninguna sesión se alarga y se encarece.</p>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Etapa</th><th>Qué hace</th><th>Sale</th><th>La persona</th></tr></thead>
+        <tbody>
+          <tr><td><b>1. Entender y diseñar</b></td><td>Recorre el pedido pantalla por pantalla, como lo usaría cada rol. Si hace falta un estilo nuevo, propone 2 o 3 diseños como pantallas completas y navegables</td><td>Preguntas abiertas y diseños para elegir</td><td>Responde y elige</td></tr>
+          <tr><td><b>2. Especificar</b></td><td>Escribe la spec: qué requisitos cubre, qué supuso y quién lo decidió, cómo se ven las pantallas. Otro agente la revisa buscando errores y lo que el usuario esperaría y no está escrito, hasta 3 rondas (la 2 y la 3 solo sobre lo corregido). Si quedan graves, una persona elige: seguir, aceptar con el riesgo anotado o achicar el cambio. La persona responde cada supuesto al aprobar</td><td>Spec que cita las pantallas aprobadas y dice qué pruebas se pueden cambiar</td><td>Aprueba una vez</td></tr>
+          <tr><td><b>3. Construir</b></td><td>En nivel 3, desde tamaño 5, el coordinador escribe los chequeos ocultos y los guarda fuera del repositorio. El programador recibe solo la spec: primero pruebas que fallan, después el código. El coordinador no confía en su «todo verde»: repite las pruebas hasta descartar fallas intermitentes (una falla intermitente es un defecto). Pasa el CI y un revisor de código clasifica lo que encuentra en grave, medio o menor. Un vigilante avisa si un agente se traba más de 10 minutos</td><td>Rama en verde</td><td>Mira el primer flujo navegable (solo 8)</td></tr>
+          <tr><td><b>4. Entregar</b></td><td>Levanta la app con datos ficticios para mirarla, abre el PR con la evidencia y, al unir, cierra el cambio</td><td>PR listo para unir</td><td>Mira la app real y une</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="suave" style="max-width:68ch">Qué etapas recorre cada tamaño y en cuántas sesiones: tabla de tamaños, arriba. En los tamaños 1 a 3 todo cabe en una sesión; en el 5, la spec va en una y construir y entregar en otra.</p>
+  </section>
+
+  <section>
+    <span class="etiqueta">Ejemplo</span>
+    <h2>Un botón frente a un ABM</h2>
+    <div class="tabla">
+      <table>
+        <thead><tr><th></th><th>Texto de un botón <span class="pts">1</span></th><th>Botón «Exportar» <span class="pts">5</span></th><th>ABM con auditoría <span class="pts">8</span></th></tr></thead>
+        <tbody>
+          <tr><td>Sesiones</td><td class="num">1</td><td class="num">2</td><td class="num">4</td></tr>
+          <tr><td>Trabajo del agente <span class="suave">(a medir)</span></td><td class="num">10 a 20 min</td><td class="num">1 a 2 h</td><td class="num">4 a 8 h</td></tr>
+          <tr><td>Tiempo de la persona <span class="suave">(a medir)</span></td><td class="num">2 min</td><td class="num">15 a 30 min</td><td class="num">2 a 4 h, en 4 momentos</td></tr>
+          <tr><td>Reloj total, con esperas <span class="suave">(a medir)</span></td><td class="num">el mismo día</td><td class="num">medio día</td><td class="num">1 a 3 días</td></tr>
+          <tr><td>Costo <span class="suave">(a medir)</span></td><td class="num">0,5 a 2 USD</td><td class="num">5 a 12 USD</td><td class="num">25 a 50 USD</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="nota">Todas las cifras son hipótesis. Lo medido en ai-desempeno: cambios completos de entre 11 y 27 USD, y C-08 (un rediseño grande, en una sesión de 26 h) costó 154 USD. Que un 8 cueste 25 a 50 USD depende de cortar sesiones por etapa, y eso se mide en la primera prueba.</p>
+  </section>
+
+  <section>
+    <span class="etiqueta">Controles</span>
+    <h2>Las piezas que cuidan la calidad</h2>
+    <p class="suave" style="max-width:68ch">Algunas son documentos, otras son controles automáticos que bloquean al agente si intenta saltarlas.</p>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Pieza</th><th>Qué hace</th><th>Desde tamaño</th></tr></thead>
+        <tbody>
+          <tr><td><b>Normas de la empresa</b></td><td>El agente las consulta antes de inventar una regla propia</td><td class="num">1</td></tr>
+          <tr><td><b>Instrucciones del proyecto</b></td><td>Lo que el agente no puede deducir del código. Cada regla nombra la prueba que la hace cumplir</td><td class="num">1</td></tr>
+          <tr><td><b>Mapa de experiencia</b></td><td>Todas las pantallas decididas de una vez</td><td class="num">proyecto</td></tr>
+          <tr><td><b>Diseño elegido por una persona</b></td><td>Pantallas completas, nunca solo una tabla de colores</td><td class="num">8 con estilo nuevo</td></tr>
+          <tr><td><b>Spec con supuestos</b></td><td>Qué se construye y qué se supone, aprobado antes de escribir código. Es el control que más errores atrapó</td><td class="num">5</td></tr>
+          <tr><td><b>Pruebas primero, protegidas</b></td><td>El agente no puede cambiar una prueba existente sin permiso; los permisos se aprueban con la spec</td><td class="num">1</td></tr>
+          <tr><td><b>Revisión independiente</b></td><td>Otro agente revisa spec y código sin haber participado</td><td class="num">3</td></tr>
+          <tr><td><b>Verificación propia</b></td><td>El coordinador vuelve a correr todo por su cuenta antes de aceptar el trabajo de otro agente</td><td class="num">3</td></tr>
+          <tr><td><b>Revisión del proyecto</b></td><td>En el CI, rechaza el cambio si falta algo obligatorio: instrucciones de más de 150 líneas, una referencia a un requisito o decisión que no existe, pantallas sin estilo visual, un tema del plan sin asignar. Avisa si un requisito no tiene prueba</td><td class="num">siempre</td></tr>
+          <tr><td><b>Vigilante</b></td><td>Avisa si un agente no avanza en 10 minutos</td><td class="num">3</td></tr>
+          <tr><td><b>Chequeos ocultos</b></td><td>Verificaciones que el agente que construye no ve, para que no se adapte a ellas</td><td class="num">5, en nivel 3</td></tr>
+          <tr><td><b>Mirada a la app real</b></td><td>Hasta 3, una captura. Desde 5, una persona usa la app con datos ficticios antes de unir; las capturas quedan como registro</td><td class="num">1</td></tr>
+          <tr><td><b>Controles de seguridad</b></td><td>Bloquean leer secretos, comandos peligrosos y que algo salga de la máquina sin permiso. No controlan los datos reales: eso es una norma</td><td class="num">siempre</td></tr>
+          <tr><td><b>Aprobación registrada</b></td><td>El OK de la persona queda escrito en el estado del cambio, con quién y cuándo. Sin papeles aparte</td><td class="num">siempre</td></tr>
+          <tr><td><b>Pendientes numerados</b></td><td>Lo que aparece en el camino se anota con un número; el cambio no crece</td><td class="num">siempre</td></tr>
+          <tr><td><b>Trabajo en paralelo</b></td><td>Cada cambio en paralelo tiene su numeración, su copia del código y su base de pruebas</td><td class="num">cuando se usa</td></tr>
+          <tr><td><b>Cierre y lecciones</b></td><td>Cada cambio deja lo aprendido; lo que sirve a todos sube a las normas de la empresa</td><td class="num">5</td></tr>
+          <tr><td><b>Indicadores</b></td><td>Costo, tiempo, esperas y defectos de cada cambio, registrados solos</td><td class="num">siempre</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <span class="etiqueta">Controles automáticos</span>
+    <h2>Los hooks</h2>
+    <p class="suave" style="max-width:68ch">Un hook es un control que corre solo antes de cada acción del agente y la bloquea si no corresponde. No depende de que el agente se acuerde de una regla: aunque se equivoque o lo intenten engañar, el hook lo frena y le dice por qué.</p>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Hook</th><th>Qué impide</th><th>Cambio en la 1.1</th></tr></thead>
+        <tbody>
+          <tr><td><b>Secretos</b></td><td>Leer o tocar archivos de entorno (<code>.env</code>) y la carpeta <code>secrets/</code></td><td>Igual</td></tr>
+          <tr><td><b>Comandos peligrosos</b></td><td>Reescribir la historia del repositorio, borrados masivos, descargar y ejecutar código, borrar bases de datos</td><td>Igual</td></tr>
+          <tr><td><b>Salida</b></td><td>Que algo salga de la máquina (subir código, abrir un PR, publicar, leer o buscar en la web, correo, documentos, el navegador propio) sin una persona, salvo lo que el proyecto permite por escrito</td><td>Parche 0.4.4: suma la búsqueda web, publicar artefactos y las herramientas MCP. En la 1.1, una lista de sitios de documentación que se pueden leer</td></tr>
+          <tr><td><b>Pruebas protegidas</b></td><td>Que el agente cambie una prueba que ya existía. Las que crea él las puede seguir editando</td><td>Parche 0.4.4: bloquea el pedido de autorización si no hay una persona que vea el diálogo. En la 1.1, los permisos salen de la spec aprobada y deja de frenar lecturas y menciones</td></tr>
+          <tr><td><b>Carril</b></td><td>Que una sesión en paralelo escriba fuera de sus carpetas</td><td>Lo activa la habilidad <code>carril</code>, que además da numeración y base de pruebas propias</td></tr>
+          <tr><td><b>Métricas</b></td><td>Nada: al final de cada turno registra los tokens de la sesión</td><td>Registra costo en dólares por etapa y separa el consumo de cada subagente</td></tr>
+          <tr><td><b>Inicio de sesión</b> <span class="suave">(nuevo)</span></td><td>Nada: lee el estado de los cambios y le dice a la persona qué sigue</td><td>Nuevo</td></tr>
+          <tr><td><b>Aprobaciones</b> <span class="suave">(nuevo, a decidir)</span></td><td>Que el agente pase a la etapa siguiente sin el OK registrado de la persona</td><td>Nuevo (decisión 5)</td></tr>
+          <tr><td><b>Sesión larga</b> <span class="suave">(nuevo)</span></td><td>Nada: al pasar 250 mil tokens, propone el relevo a una sesión nueva</td><td>Nuevo; hoy existe solo en la máquina de Joaquín</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="par">
+      <div class="nota"><b>Archivos de control.</b> Qué pruebas están protegidas, qué salidas se permiten y qué ajustes tienen los hooks lo escribe una persona. El agente no puede escribirlos: si pudiera, se estaría autorizando solo.</div>
+      <div class="nota"><b>Bloqueos de más.</b> Un hook que frena algo legítimo se reporta con <code>reportar-bloqueo</code> y se corrige en la versión siguiente. No se sortea en silencio.</div>
+    </div>
+    <p class="nota">Los hooks son una alarma que deja registro, no la frontera de seguridad. La primera defensa son los permisos que la empresa fija en cada máquina; los hooks atrapan lo que se escapa y dejan constancia.</p>
+    <div class="urgente">
+      <span class="etiqueta">Lo que los hooks no cubren</span>
+      <ul class="lista">
+        <li><b>Datos reales.</b> Nada impide pegar datos de personas en el chat. Es una norma y depende de quien trabaja.</li>
+        <li><b>Modos sin permisos.</b> En los modos automático y sin permisos nadie ve los diálogos. La 1.1 suma una política de la empresa instalada en cada máquina que los prohíbe y que el desarrollador no puede cambiar. Hoy no existe.</li>
+        <li><b>Los archivos de control.</b> Si quien trabaja con el agente también los escribe, se autoriza a sí mismo. Con el equipo, los aprueba el líder técnico por PR.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <span class="etiqueta">Por debajo</span>
+    <h2>Lo que sugiere el agente en cada momento</h2>
+    <p class="suave" style="max-width:68ch">Son las habilidades del agente (skills). La persona no las llama: el agente las propone como botón. Quien ya las conoce puede llamarlas por nombre.</p>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Habilidad</th><th>Cuándo la sugiere el agente</th><th>Hoy</th></tr></thead>
+        <tbody>
+          <tr><td><code>instalar-metodo</code></td><td>La primera vez en una máquina</td><td>Nueva</td></tr>
+          <tr><td><code>nuevo-proyecto</code></td><td>En un repositorio sin el método</td><td>Existe</td></tr>
+          <tr><td><code>mapa-experiencia</code></td><td>Al empezar un proyecto con pantallas o una etapa grande</td><td>Nueva</td></tr>
+          <tr><td><code>trabajar</code></td><td>Ante cualquier pedido: estima el tamaño y propone el camino</td><td>Nueva</td></tr>
+          <tr><td><code>entender-y-disenar</code></td><td>Etapa 1</td><td>Parte en <code>disenar-interfaz</code></td></tr>
+          <tr><td><code>especificar</code></td><td>Etapa 2</td><td>Parte en <code>proponer-cambio</code> y <code>revisar</code></td></tr>
+          <tr><td><code>construir</code></td><td>Etapa 3</td><td>Parte en <code>preparar-lote</code> y <code>verificar</code></td></tr>
+          <tr><td><code>entregar</code></td><td>Etapa 4</td><td>Parte en <code>mirar-producto</code> y <code>cerrar-fase</code></td></tr>
+          <tr><td><code>estado</code></td><td>Al abrir una sesión: en qué está cada cambio y qué espera a quién</td><td>Nueva</td></tr>
+          <tr><td><code>relevo</code></td><td>Cuando la sesión se alarga: deja el estado escrito y propone una sesión nueva</td><td>Solo en la máquina de Joaquín</td></tr>
+          <tr><td><code>carril</code></td><td>Cuando dos cambios van en paralelo</td><td>Existe el hook; la habilidad es nueva</td></tr>
+          <tr><td><code>reportar-bloqueo</code></td><td>Cuando un control bloquea algo legítimo: anota la evidencia en vez de sortearlo</td><td>Nueva</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <span class="etiqueta">Mejora continua</span>
+    <h2>Cómo mejora el método</h2>
+    <ul class="lista" style="max-width:70ch">
+      <li>Cada cambio registra solo su costo, su tiempo, sus esperas y sus defectos.</li>
+      <li>Las lecciones de cada cambio se leen antes del siguiente; las que sirven a todos suben a las normas de la empresa.</li>
+      <li>Cuando un control bloquea algo legítimo, se anota con evidencia; no se sortea en silencio.</li>
+      <li>El método tiene versiones. Entre revisiones solo se corrigen fallas que bloquean el trabajo o que son de seguridad; las mejoras se juntan y se deciden en la revisión siguiente.</li>
+      <li>Un cambio del método se prueba antes de publicarse: las pruebas de los hooks, las evaluaciones del revisor (casos con errores conocidos que tiene que encontrar) y una corrida simulada sobre proyectos de ejemplo. Después, en un proyecto real.</li>
+      <li>Si alguien encuentra algo que mejorar, lo avisa con un ejemplo concreto.</li>
+    </ul>
+  </section>
+
+  <section>
+    <span class="etiqueta">Glosario</span>
+    <h2>Términos que va a ver</h2>
+    <dl class="glosario">
+      <dt>Agente</dt><dd>Un modelo de IA (Claude) que trabaja en una sesión con acceso a herramientas: leer, escribir y correr código.</dd>
+      <dt>Sesión</dt><dd>Una conversación con un agente. Termina al cerrar su etapa; lo importante queda escrito.</dd>
+      <dt>Spec</dt><dd>El documento que describe qué se va a construir y cómo se sabe que está bien, antes de escribir código.</dd>
+      <dt>OpenSpec</dt><dd>El formato y la herramienta para escribir y archivar specs en los proyectos de nivel 3.</dd>
+      <dt>Brain</dt><dd>Los documentos que el agente lee para saber lo que no puede deducir del código.</dd>
+      <dt>Harness</dt><dd>El complemento de Claude Code con los controles, las habilidades, los agentes revisores y las plantillas del método.</dd>
+      <dt>Hook</dt><dd>Un control que corre solo antes de cada acción del agente y la bloquea si no corresponde.</dd>
+      <dt>Habilidad (skill)</dt><dd>Un procedimiento del método que el agente sabe seguir; el agente la sugiere cuando corresponde.</dd>
+      <dt>Tamaño</dt><dd>Un número de la serie 0, 1, 2, 3, 5, 8, 13 que dice cuán grande y riesgoso es un cambio. Decide qué etapas recorre.</dd>
+      <dt>Nivel</dt><dd>Cuánto control lleva un proyecto entero (1, 2 o 3), según su riesgo.</dd>
+      <dt>ABM</dt><dd>Pantallas para dar de alta, modificar y dar de baja registros.</dd>
+      <dt>Estado del cambio</dt><dd>Un archivo que dice en qué etapa va un cambio y qué espera a quién. Permite cortar una sesión sin perder el hilo.</dd>
+      <dt>Relevo</dt><dd>Cerrar una sesión larga dejando el estado escrito y seguir en una sesión nueva.</dd>
+      <dt>Carril</dt><dd>El espacio de un cambio que va en paralelo con otro: sus carpetas, su numeración y su base de pruebas.</dd>
+      <dt>Archivos de control</dt><dd>Los que dicen qué pruebas están protegidas, qué puede salir de la máquina y qué ajustes tienen los hooks. Los escribe una persona, nunca el agente.</dd>
+      <dt>Chequeos ocultos</dt><dd>Pruebas escritas desde la spec que el agente programador nunca ve, para atrapar lo que se le escapa.</dd>
+      <dt>Mapa de experiencia</dt><dd>El inventario de todas las pantallas del producto, decidido de una vez.</dd>
+      <dt>Mirada</dt><dd>El paso en que una persona usa la app funcionando y la firma antes de unir.</dd>
+      <dt>Rama principal</dt><dd>La versión oficial del código (<code>main</code>). Solo una persona une cambios a ella.</dd>
+      <dt>CI</dt><dd>Las pruebas que corren solas cada vez que se propone un cambio.</dd>
+      <dt>Claude Design</dt><dd>La herramienta de Anthropic donde se proponen y eligen diseños visuales.</dd>
+    </dl>
+  </section>
+
+  <section>
+    <span class="etiqueta">Anexo</span>
+    <h2>De dónde sale cada cambio respecto de la 1.0</h2>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Problema en la 1.0</th><th>Evidencia en ai-desempeno</th><th>Qué lo resuelve</th></tr></thead>
+        <tbody>
+          <tr><td>Sesiones largas muy caras</td><td>C-08: unos 143 de 154 USD fueron una sola sesión de 26 h</td><td>Una sesión por etapa, estado escrito, relevo</td></tr>
+          <tr><td>Todo cambio paga el ciclo completo</td><td>Quitar un pie iba a costar spec, 6 pruebas autorizadas, revisión, CI y mirada</td><td>Tamaño</td></tr>
+          <tr><td>Hay que conocer las habilidades por nombre</td><td>El flujo solo arranca si la persona escribe el comando</td><td>El agente sugiere el paso siguiente</td></tr>
+          <tr><td>Cosas que nadie cuestionó</td><td>El pie técnico sobrevivió de C-01 a C-14</td><td>Mapa de experiencia</td></tr>
+          <tr><td>Diseño elegido por partes</td><td>C-08 se eligió por componentes y quedó «infantil»; C-10, con pantallas completas, se eligió en una ronda</td><td>Diseños como pantallas completas</td></tr>
+          <tr><td>Lo aprobado difería de lo construido</td><td>C-14: la maqueta no coincidía con la spec</td><td>La spec cita las pantallas aprobadas</td></tr>
+          <tr><td>Huecos vistos tarde</td><td>«Ver como» pedía correr comandos; el ciclo cerrado no se veía</td><td>Recorrer cada pantalla por rol; mirada a mitad en 8</td></tr>
+          <tr><td>Autorizar pruebas frena</td><td>C-10: casi un día esperando autorizaciones sueltas</td><td>Se aprueban con la spec</td></tr>
+          <tr><td>Cambios en paralelo chocan</td><td>C-12 y C-13: mismos números de decisiones y pendientes</td><td>Carril con numeración propia</td></tr>
+          <tr><td>CI rojo por carga de la máquina</td><td>C-09: 3 de 4 corridas; C-10 y C-14 unidos con el verde de un commit anterior</td><td>Medir la carga antes de correr; límites de tiempo</td></tr>
+          <tr><td>Costos estimados a mano</td><td>C-10 a C-14 sin costo en dólares</td><td>Indicadores registrados solos</td></tr>
+          <tr><td>Capturas poco confiables</td><td>El scroll se vio solo en la app real</td><td>Mirar la app real</td></tr>
+          <tr><td>Nadie más pudo instalarlo</td><td>La configuración apunta a una carpeta de una sola máquina</td><td>Instalación desde el repositorio</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="urgente">
+      <span class="etiqueta">Seguridad · parche de la 1.0, antes de la 1.1</span>
+      <p><b>La autorización de pruebas se aprobó sola.</b> En modo automático, el pedido de autorizar una prueba no pasó por la persona (C-14): el agente quedó autorizando sus propias pruebas. Además, la búsqueda web, publicar artefactos y las herramientas MCP (correo, documentos, navegador) no pasaban por el control de salida.</p>
+      <p><b>Hecho:</b> parche 0.4.4 en el PR #12 de <code>estandar-agentico</code>, con sus pruebas en verde; falta unirlo. <b>Pendiente:</b> la política de la empresa contra los modos sin permisos y la instalación desde el repositorio.</p>
+    </div>
+  </section>
+
+  <section>
+    <span class="etiqueta">Plan</span>
+    <h2>Orden de trabajo</h2>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Paso</th><th>Qué</th><th class="num">Esfuerzo</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Seguridad: unir el parche 0.4.4 (hecho, PR #12) y política de la empresa contra los modos sin permisos</td><td class="num">1 día</td></tr>
+          <tr><td>2</td><td>Instalación desde el repositorio, para que otra máquina lo pueda usar</td><td class="num">1 día</td></tr>
+          <tr><td>3</td><td>Prueba chica: una persona del equipo hace dos o tres cambios de tamaño 1 a 3 con la 1.0 parcheada. Se anota dónde se traba; eso ordena lo que sigue</td><td class="num">2 días</td></tr>
+          <tr><td>4</td><td>Base: estado escrito de cada cambio, indicadores automáticos, inicio de sesión y relevo</td><td class="num">2 a 3 días</td></tr>
+          <tr><td>5</td><td>Tamaño: el agente estima y sugiere el paso siguiente</td><td class="num">2 días</td></tr>
+          <tr><td>6</td><td>Las cuatro etapas y el mapa de experiencia</td><td class="num">3 a 4 días</td></tr>
+          <tr><td>7</td><td>Trabajo en paralelo y CI que mide la carga</td><td class="num">2 días</td></tr>
+          <tr><td>8</td><td>Primera prueba: rehacer el frontend de ai-desempeno, empezando por el mapa de experiencia</td><td class="num">según el mapa</td></tr>
+          <tr><td>9</td><td>Segunda prueba: otra persona del equipo, en otro proyecto, sin ayuda</td><td class="num">1 semana</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <span class="etiqueta">Pendiente</span>
+    <h2>Decisiones</h2>
+    <ol class="decisiones">
+      <li><b>¿Se hace una excepción al congelamiento de la 1.0?</b><span>La 1.0 se congeló el 19/11/2026 hasta su revisión. Armar la 1.1 ahora, en una rama, y probarla rehaciendo el frontend adelanta esa revisión. Los demás proyectos siguen con la 1.0. Necesita una decisión explícita.</span></li>
+      <li><b>¿Se une el parche de seguridad 0.4.4 (PR #12)?</b><span>Corrige la autorización sin persona y amplía el control de salida. Los proyectos que usen el navegador propio, correo o artefactos necesitan su línea en <code>salida-permitida.txt</code>.</span></li>
+      <li><b>Decidido el 03/12/2026: el repositorio del método sigue público.</b><span>Así el CI de GitHub de ai-desempeno lo sigue descargando sin token. Lo que se publique ahí no puede tener datos sensibles de la empresa.</span></li>
+      <li><b>¿Una política de la empresa prohíbe los modos automático y sin permisos?</b><span>Es lo único que asegura que una persona vea los diálogos.</span></li>
+      <li><b>¿Van los tamaños 0 a 13 con sus dos reglas?</b><span>El riesgo sube el número; la urgencia se marca aparte y la aprueba el líder técnico.</span></li>
+      <li><b>¿El agente sugiere las habilidades solo, con el control en las aprobaciones?</b><span>Hoy las del flujo solo arrancan si la persona las pide.</span></li>
+      <li><b>¿Un control automático impide saltar una aprobación?</b><span>Más seguridad, pero también más bloqueos de más.</span></li>
+      <li><b>¿Quién aprueba en cada proyecto?</b><span>Siempre Joaquín, o el desarrollador y el líder técnico según el tamaño, como propone la tabla de tamaños.</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <span class="etiqueta">Límites</span>
+    <h2>Lo que esta propuesta no dice</h2>
+    <ul class="lista" style="max-width:70ch">
+      <li>Los tiempos y costos son hipótesis de un solo proyecto, con una sola persona. Se miden en la primera prueba.</li>
+      <li>Nadie del equipo usó todavía el método: la prueba chica del paso 3 y la segunda prueba dicen si alguien sin experiencia con IA lo puede usar.</li>
+      <li>La mayoría de las habilidades no existen todavía; la tabla de habilidades dice cuáles.</li>
+      <li>La guía para el equipo se escribe cuando la 1.1 exista, no antes.</li>
+      <li>Claude Design cierra como sitio aparte el 14/12/2026; el paso de diseño se ajusta cuando ocurra.</li>
+    </ul>
+  </section>
+
+  <footer>
+    Método agéntico EMBA · propuesta 1.1 · 03/12/2026. Evidencia en <code>jviscafeemba/estandar-agentico</code> (<code>docs/metodo-1.0.md</code>) y en <code>gcastillo-emba/ai-desempeno</code> (<code>docs/piloto/</code>).
+  </footer>
+</div>
