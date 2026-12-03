@@ -1,6 +1,6 @@
 ---
 dueño: negocio-finanzas
-estado: vigente
+estado: ejemplo
 revisado: 2026-10-29
 vence: 2027-04-27
 fuentes: ["entrevista con el área de finanzas (ejemplo de la prueba de concepto)"]

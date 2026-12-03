@@ -25,5 +25,5 @@ Este índice enlaza; no copia. Leé solo el documento que necesites.
 | Lecciones candidatas (aún no son estándar) | [lecciones/README.md](lecciones/README.md) |
 
 Reglas del brain: cada documento lleva `dueño`, `estado`, `revisado`, `vence` y `fuentes`.
-Un documento vencido no se usa como norma: se avisa a su dueño. Lo verificable no se escribe aquí:
+Un documento vencido o con `estado: ejemplo` no se usa como norma: se avisa a su dueño. Lo verificable no se escribe aquí:
 se convierte en hook, prueba o compuerta de CI del plugin `emba-harness`.
