@@ -29,6 +29,12 @@
 4. **Revisión:** 15/01/2027, después de abrir el ciclo 2026 de ai-desempeno, con los datos de los proyectos que
    usen la 1.0 hasta entonces. De ahí sale, si corresponde, un método 1.1.
 
+## Parches publicados
+
+| Versión | Fecha | Falla que resuelve | Aprobó |
+| --- | --- | --- | --- |
+| 0.4.4 | 03/12/2026 | Seguridad: en modo automático una autorización de pruebas se aprobó sola (C-14), y la salida por `WebSearch`, artefactos y herramientas MCP no tenía control | Joaquín, 03/12/2026: «Haz lo que recomiendas» |
+
 ## Mejoras anotadas para la revisión
 
 | # | Mejora | Evidencia | Prioridad |

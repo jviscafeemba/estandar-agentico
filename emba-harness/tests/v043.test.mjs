@@ -38,7 +38,8 @@ test("comandoSobreProtegidos: un pedido válido se pregunta; uno inválido se bl
 
 test("hook proteger-pruebas de punta a punta: pide el OK en la app, registra el pedido y no escribe nada", () => {
   const p = realpathSync.native(mkdtempSync(join(tmpdir(), "emba-aut-")));
-  const r = correrHook("proteger-pruebas.mjs", { tool_name: "Bash", tool_input: { command: "node ../h/scripts/autorizar-prueba.mjs tests/a.test.mjs" }, cwd: p }, p);
+  // 0.4.4: «preguntar» solo con una persona que ve el diálogo (modo normal); el caso sin persona está en v044.
+  const r = correrHook("proteger-pruebas.mjs", { tool_name: "Bash", tool_input: { command: "node ../h/scripts/autorizar-prueba.mjs tests/a.test.mjs" }, cwd: p, permission_mode: "default" }, p);
   assert.equal(r.status, 0);
   const salida = JSON.parse(r.stdout);
   assert.equal(salida.hookSpecificOutput.permissionDecision, "ask");

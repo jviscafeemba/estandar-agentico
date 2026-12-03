@@ -14,7 +14,7 @@
         ]
       },
       {
-        "matcher": "Bash|PowerShell|WebFetch",
+        "matcher": "Bash|PowerShell|WebFetch|WebSearch|Artifact|mcp__.*",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/bloquear-salida.mjs\"" }
         ]

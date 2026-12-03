@@ -6,7 +6,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { leerAjustes, leerEntrada, registrar } from "./lib/io.mjs";
-import { PROTEGIDOS_POR_DEFECTO, comandoSobreProtegidos, conservaAserciones, escrituraProtegida, leerLista } from "./lib/reglas-v3.mjs";
+import { PROTEGIDOS_POR_DEFECTO, comandoSobreProtegidos, conservaAserciones, escrituraProtegida, hayPersonaQueVe, leerLista } from "./lib/reglas-v3.mjs";
 
 const entrada = await leerEntrada();
 const raiz = process.env.CLAUDE_PROJECT_DIR || entrada.cwd;
@@ -38,6 +38,18 @@ if (["Edit", "Write", "MultiEdit", "NotebookEdit"].includes(herramienta)) {
 } else if (herramienta === "Bash" || herramienta === "PowerShell") {
   // 0.4.1: con el ajuste «pruebas-desde-raiz», el shell mira las rutas protegidas desde la raíz, como Edit y Write.
   bloqueo = comandoSobreProtegidos(datos.command, protegidos, { desdeRaiz: ajustes.has("pruebas-desde-raiz"), raiz });
+}
+
+// 0.4.4 (C-14): sin una persona que vea el diálogo, el pedido se bloquea en lugar de preguntarse.
+if (bloqueo?.preguntar && !hayPersonaQueVe(entrada.permission_mode)) {
+  bloqueo = {
+    regla: "autorizacion-sin-persona",
+    motivo:
+      `Bloqueado por emba-harness (E4, regla autorizacion-sin-persona): autorizar una prueba lo decide una persona en ` +
+      `el diálogo de la app, y en el modo de permisos «${entrada.permission_mode ?? "desconocido"}» nadie lo ve. ` +
+      "Pedile a la persona que pase la sesión al modo normal (o que agregue la prueba a .emba/pruebas-autorizadas.txt) " +
+      "y cerrá con ESPERA.",
+  };
 }
 
 // 0.4.3 (F-C08v2-05): un pedido de autorización válido no se bloquea: se le pregunta a la persona en la app.
