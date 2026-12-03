@@ -493,7 +493,7 @@ footer { border-top: 1px solid var(--linea); padding-top: 20px; font-size: 0.875
     <div class="urgente">
       <span class="etiqueta">Seguridad · parche de la 1.0, antes de la 1.1</span>
       <p><b>La autorización de pruebas se aprobó sola.</b> En modo automático, el pedido de autorizar una prueba no pasó por la persona (C-14): el agente quedó autorizando sus propias pruebas. Además, la búsqueda web, publicar artefactos y las herramientas MCP (correo, documentos, navegador) no pasaban por el control de salida.</p>
-      <p><b>Hecho:</b> parche 0.4.4 en el PR #12 de <code>estandar-agentico</code>, con sus pruebas en verde; falta unirlo. <b>Pendiente:</b> pasar el repositorio del método a privado (incluye el mapa de sistemas y la clasificación de datos), la política de la empresa contra los modos sin permisos y la instalación desde el repositorio.</p>
+      <p><b>Hecho:</b> parche 0.4.4 en el PR #12 de <code>estandar-agentico</code>, con sus pruebas en verde; falta unirlo. <b>Pendiente:</b> la política de la empresa contra los modos sin permisos y la instalación desde el repositorio.</p>
     </div>
   </section>
 
@@ -504,7 +504,7 @@ footer { border-top: 1px solid var(--linea); padding-top: 20px; font-size: 0.875
       <table>
         <thead><tr><th>Paso</th><th>Qué</th><th class="num">Esfuerzo</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>Seguridad: unir el parche 0.4.4 (hecho, PR #12), repositorio privado y política de la empresa contra los modos sin permisos</td><td class="num">1 día</td></tr>
+          <tr><td>1</td><td>Seguridad: unir el parche 0.4.4 (hecho, PR #12) y política de la empresa contra los modos sin permisos</td><td class="num">1 día</td></tr>
           <tr><td>2</td><td>Instalación desde el repositorio, para que otra máquina lo pueda usar</td><td class="num">1 día</td></tr>
           <tr><td>3</td><td>Prueba chica: una persona del equipo hace dos o tres cambios de tamaño 1 a 3 con la 1.0 parcheada. Se anota dónde se traba; eso ordena lo que sigue</td><td class="num">2 días</td></tr>
           <tr><td>4</td><td>Base: estado escrito de cada cambio, indicadores automáticos, inicio de sesión y relevo</td><td class="num">2 a 3 días</td></tr>
@@ -524,7 +524,7 @@ footer { border-top: 1px solid var(--linea); padding-top: 20px; font-size: 0.875
     <ol class="decisiones">
       <li><b>¿Se hace una excepción al congelamiento de la 1.0?</b><span>La 1.0 se congeló el 19/11/2026 hasta su revisión. Armar la 1.1 ahora, en una rama, y probarla rehaciendo el frontend adelanta esa revisión. Los demás proyectos siguen con la 1.0. Necesita una decisión explícita.</span></li>
       <li><b>¿Se une el parche de seguridad 0.4.4 (PR #12)?</b><span>Corrige la autorización sin persona y amplía el control de salida. Los proyectos que usen el navegador propio, correo o artefactos necesitan su línea en <code>salida-permitida.txt</code>.</span></li>
-      <li><b>¿El repositorio del método pasa a privado?</b><span>Hoy es público e incluye el mapa de sistemas y la clasificación de datos. Al pasarlo, el CI de GitHub de ai-desempeno necesita un token para descargarlo; el CI local no cambia.</span></li>
+      <li><b>Decidido el 03/12/2026: el repositorio del método sigue público.</b><span>Así el CI de GitHub de ai-desempeno lo sigue descargando sin token. Lo que se publique ahí no puede tener datos sensibles de la empresa.</span></li>
       <li><b>¿Una política de la empresa prohíbe los modos automático y sin permisos?</b><span>Es lo único que asegura que una persona vea los diálogos.</span></li>
       <li><b>¿Van los tamaños 0 a 13 con sus dos reglas?</b><span>El riesgo sube el número; la urgencia se marca aparte y la aprueba el líder técnico.</span></li>
       <li><b>¿El agente sugiere las habilidades solo, con el control en las aprobaciones?</b><span>Hoy las del flujo solo arrancan si la persona las pide.</span></li>
