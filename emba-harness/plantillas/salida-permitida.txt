@@ -8,6 +8,9 @@
 #   pr-comment                           gh pr comment con --body o --body-file en el repo actual (p. ej. pegar el CI)
 #   merge <rama base con comodines>      gh pr merge de un PR cuya base es esa rama (nunca main ni master), solo si
 #                                        todos sus checks de CI pasaron (el hook lo lee con gh pr view)
+#   herramienta <patrón con comodines>   (0.4.4) una herramienta que saca datos fuera: WebSearch, WebFetch, Artifact
+#                                        o una MCP (p. ej. mcp__claude-in-chrome__*). El navegador integrado contra
+#                                        localhost y las herramientas locales de la app no necesitan línea
 #
 # Ejemplo:
 # push origin feat/*

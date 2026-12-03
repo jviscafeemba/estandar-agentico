@@ -1,5 +1,37 @@
 # Cambios de emba-harness
 
+## 0.4.4 · 03/12/2026 · parche de seguridad del método 1.0
+
+Parche dentro del congelamiento, por **riesgo de seguridad** (regla 1 de `docs/metodo-1.0.md`). Lo aprobó Joaquín
+Viscafe el 03/12/2026, en el chat de la sesión de análisis del método: «Haz lo que recomiendas», sobre la revisión
+independiente de la propuesta 1.1.
+
+### Autorizar pruebas solo con una persona (E4)
+- **Falla:** en C-14 de ai-desempeno (30/11/2026, tarea 0.2), en modo automático el pedido de
+  `autorizar-prueba.mjs` se aprobó solo: el «preguntar» de `proteger-pruebas` lo resolvió el modo, no una persona.
+  El agente quedó autorizando sus propias pruebas.
+- **Arreglo:** `proteger-pruebas` pregunta solo si el modo de permisos de la sesión le muestra el diálogo a una
+  persona (`default`, `acceptEdits` o `plan`). En `auto`, `bypassPermissions`, `dontAsk` o sin modo, el pedido se
+  **bloquea** con la regla `autorizacion-sin-persona`, y queda registrado en `.emba/metricas.jsonl`.
+
+### La salida no es solo el shell (E6)
+- **Falla:** `bloquear-salida` miraba solo `Bash`, `PowerShell` y `WebFetch`. `WebSearch`, publicar artefactos y las
+  herramientas MCP (correo, documentos, el Chrome de la persona, una terminal que no pasa por los hooks de Bash) sacaban
+  datos o ejecutaban sin ningún control del método.
+- **Arreglo:** el hook también mira `WebSearch`, `Artifact` y `mcp__*`.
+  - Se bloquean `WebSearch`, publicar o escribir artefactos y toda herramienta MCP que no sea local.
+  - Pasan las herramientas locales de la app (`mcp__ccd_*`, `mcp__visualize__*`), leer artefactos, leer la terminal y
+    el navegador integrado contra `localhost`, `127.x` o `[::1]`.
+  - Una persona habilita una herramienta con una línea nueva en `.claude/salida-permitida.txt`:
+    `herramienta <patrón>` (por ejemplo `herramienta mcp__claude-in-chrome__*`). No afloja el shell.
+
+### Al subir desde 0.4.3
+- En modo automático, autorizar una prueba se bloquea: la persona pasa la sesión al modo normal para aprobarla, o
+  agrega la prueba a `.emba/pruebas-autorizadas.txt`.
+- Si una sesión usa Claude in Chrome, conectores (correo, documentos), `WebSearch` o publica artefactos, la persona
+  los habilita en `.claude/salida-permitida.txt` con `herramienta <patrón>`. El navegador integrado contra la app
+  local no cambia.
+
 ## Método 1.0 · 19/11/2026 · congelado
 
 El método queda congelado en esta versión (0.4.3), sin cambios de código. Solo se publica un parche si una falla
