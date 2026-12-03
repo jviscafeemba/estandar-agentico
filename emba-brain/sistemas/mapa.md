@@ -1,6 +1,6 @@
 ---
 dueño: arquitectura
-estado: vigente
+estado: ejemplo
 revisado: 2026-10-29
 vence: 2027-01-27
 fuentes: ["inventario de sistemas (ejemplo de la prueba de concepto)"]

@@ -13,6 +13,7 @@ Qué impone:
 | --- | --- |
 | `permissions.deny` | Ningún agente lee ni edita archivos de entorno ni `secrets/`, ni hace push forzado o reset duro |
 | `disableBypassPermissionsMode` | Nadie puede saltarse los permisos |
+| `disableAutoMode` | Nadie puede usar el modo automático, en el que nadie ve los diálogos (C-14). La documentación de Claude Code escribe la clave dentro de `permissions` y también en la raíz; van las dos hasta comprobar cuál lee la versión instalada |
 | `strictKnownMarketplaces` | Solo se instalan plugins del marketplace aprobado |
 
 Endurecimiento posible para producción (no incluido para no romper configuraciones existentes):

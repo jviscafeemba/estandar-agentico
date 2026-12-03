@@ -22,8 +22,10 @@
       "PowerShell(git push -f:*)",
       "PowerShell(git reset --hard:*)"
     ],
-    "disableBypassPermissionsMode": "disable"
+    "disableBypassPermissionsMode": "disable",
+    "disableAutoMode": "disable"
   },
+  "disableAutoMode": "disable",
   "env": {
     "DISABLE_FEEDBACK_COMMAND": "1",
     "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1"
