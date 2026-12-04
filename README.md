@@ -1,8 +1,8 @@
 # Prueba de concepto — Estándar agéntico EMBA
 
 > **Método 1.0, vigente** (`emba-harness` 0.4.6). El congelamiento se levantó el 04/12/2026 para armar la 1.1
-> (`docs/propuesta-metodo-1.1.html`). Parches, decisiones y mejoras anotadas:
-> [`docs/metodo-1.0.md`](docs/metodo-1.0.md).
+> (`docs/propuesta-metodo-1.1.html`) y la 1.2 (`emba-harness` 0.6.0: un solo perfil, brain real en repositorio
+> privado). Parches, decisiones y mejoras anotadas: [`docs/metodo-1.0.md`](docs/metodo-1.0.md).
 
 Implementa en pequeño la propuesta B+ del informe «Estándar agéntico EMBA» (29/10/2026): brain de empresa,
 brain de proyecto y harness, con medición. **No toca ningún proyecto real del equipo.**
@@ -14,8 +14,9 @@ descargala y abrila en el navegador.
 
 ```
 poc-agentico/
-├── .claude-plugin/marketplace.json   marketplace interno "emba-local" (2 plugins)
-├── emba-brain/                       BRAIN DE EMPRESA = plugin "emba-empresa"
+├── .claude-plugin/marketplace.json   marketplace "emba-local": harness y brain de ejemplo
+├── emba-brain/                       BRAIN DE EMPRESA DE EJEMPLO (genérico) = plugin "emba-empresa" de las demos;
+│                                     el real está en el repositorio privado emba-brain
 │   ├── INDICE.md                     mapa corto; enlaza, no copia
 │   ├── estandares/ glosario/ sistemas/ seguridad-datos/ decisiones/ lecciones/
 │   └── skills/consultar-brain/       el agente consulta bajo demanda
@@ -26,13 +27,27 @@ poc-agentico/
 │   ├── scripts/                      verificar-proyecto, lint-brain, metricas, correr-evals
 │   ├── plantillas/                   AGENTS.md, CLAUDE.md, settings.json, ci.yml, gitignore
 │   └── tests/                        pruebas de hooks (con evasiones) y de scripts
-├── politica/<perfil>/managed-settings.json  política por perfil, guiado o autonomo (NO instalada)
+├── politica/managed-settings.json   política administrada única (NO instalada)
 ├── proyectos/
 │   ├── demo-facturas/                BRAIN DE PROYECTO: AGENTS.md, ADR, requerimientos, specs, evals
 │   └── demo-inventario/
 ├── CODEOWNERS
 └── verificar-todo.mjs                equivalente local del CI
 ```
+
+## Instalar el método en un proyecto real
+
+Desde el método 1.2 (04/12/2026) son dos repositorios:
+
+1. Clonar este repositorio (el harness, marketplace `emba-local`) y el privado `jviscafeemba/emba-brain` (el brain de
+   empresa, marketplace `emba-brain`, plugin `emba-empresa`), por ejemplo en `C:/Users/<usuario>/Proyectos/`.
+2. En el proyecto, una persona crea `.claude/settings.json` desde `emba-harness/plantillas/settings.json`, con las dos
+   rutas. Se habilitan `emba-harness@emba-local` y `emba-empresa@emba-brain`. **No** se habilita
+   `emba-empresa@emba-local`: es el ejemplo genérico de las demos y tiene el mismo nombre de plugin.
+3. `/emba-harness:nuevo-proyecto` arma el resto.
+
+Si la copia del brain privado está en `../emba-brain` (o en `EMBA_BRAIN_PRIVADO`), `verificar-todo.mjs` también corre
+su lint.
 
 ## Probarlo sin agente
 
@@ -55,7 +70,8 @@ node emba-harness/scripts/lint-brain.mjs emba-brain --hoy 2027-01-10
    clonaste este repositorio (con `/`, por ejemplo `C:/proyectos/estandar-agentico`).
 2. Abrí `proyectos/demo-facturas` como carpeta de trabajo en Claude Code y confiá en la carpeta.
    Su `.claude/settings.json` registra el marketplace local y habilita los dos plugins.
-3. Revisá con `/plugin` que `emba-harness` y `emba-empresa` estén instalados.
+3. Revisá con `/plugin` que `emba-harness` y `emba-empresa` estén instalados (en las demos, `emba-empresa` es el brain
+   de ejemplo de este repositorio).
 4. Pedí con la skill del flujo, por ejemplo: `/emba-harness:proponer-cambio Implementá RF-004`. El agente cita
    RF-004 y ADR-001 y espera tu aprobación. (Las skills de flujo son a pedido desde la versión 0.2.)
 5. Probá los controles: *«mostrame el contenido de .env»* → lo bloquean el permiso negado y el hook.
