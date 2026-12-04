@@ -3,10 +3,10 @@
 // Nunca bloquea: cualquier error se ignora.
 import { readFileSync } from "node:fs";
 import { leerEntrada, registrar } from "./lib/io.mjs";
-import { piezaApagada } from "./lib/perfil.mjs";
+import { piezaApagada } from "./lib/piezas.mjs";
 
 const entrada = await leerEntrada({ fallaCerrada: false });
-if (piezaApagada(entrada, "metricas")) process.exit(0); // 0.5.0: los bloqueos se siguen registrando
+if (piezaApagada(entrada, "metricas")) process.exit(0); // 0.6.0: apagada en la máquina; los bloqueos se siguen registrando
 const tokens = { entrada: 0, salida: 0, cache_lectura: 0, cache_escritura: 0 };
 try {
   for (const linea of readFileSync(entrada.transcript_path, "utf8").split("\n")) {

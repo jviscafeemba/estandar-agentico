@@ -8,14 +8,14 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { leerEntrada, registrar } from "./lib/io.mjs";
 import { evaluar, leerCarriles } from "./lib/carriles.mjs";
-import { piezaApagada } from "./lib/perfil.mjs";
+import { piezaApagada } from "./lib/piezas.mjs";
 
 const carril = process.env.EMBA_CARRIL?.trim();
 if (!carril) process.exit(0);
 
 const entrada = await leerEntrada();
 const raiz = process.env.CLAUDE_PROJECT_DIR || entrada.cwd;
-if (piezaApagada(entrada, "carriles")) process.exit(0); // 0.5.0: apagada en el perfil autónomo
+if (piezaApagada(entrada, "carriles")) process.exit(0); // 0.6.0: apagada en la máquina de la persona
 let motivo;
 try {
   const carriles = leerCarriles(readFileSync(join(raiz, ".claude", "carriles.yaml"), "utf8"));
