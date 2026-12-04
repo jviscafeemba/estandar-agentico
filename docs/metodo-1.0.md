@@ -41,6 +41,7 @@ Las decide Joaquín Viscafe en el chat de la sesión de análisis del método; e
 | --- | --- | --- | --- |
 | 1 | 04/12/2026 | Se quita el congelamiento de la 1.0 | — |
 | 2 | 04/12/2026 | El brain de empresa real va a un repositorio privado aparte; el público queda con normas genéricas y ejemplos | Crear el repositorio privado, mover lo real y apuntar el harness a su copia local |
+| 3 | 04/12/2026 | Dos perfiles por persona. **Guiado** (recién empieza con IA): política con los modos automático y sin permisos prohibidos; no apaga nada. **Autónomo** (sabe usar IA): modo automático permitido, sin permisos prohibido; puede apagar a mano las piezas no críticas. **Núcleo que nadie apaga:** secretos, comandos peligrosos, salida de la máquina, archivos de control y configuración de Claude Code, modo sin permisos prohibido, unir a la rama principal solo con aprobación de una persona, y cambios de riesgo aprobados por el líder técnico. **Se puede apagar** (solo una persona, en `.claude/ajustes-harness.txt`, y queda en el PR): modo automático, pruebas protegidas, revisión por otro agente, chequeos ocultos y OpenSpec, diseño y mirada (salvo primeras pantallas), carriles, métricas y lecciones. El líder técnico asigna el perfil | Segundo archivo de política (sin `disableAutoMode`); apagar piezas en el harness; criterio para pasar de guiado a autónomo; instalar la política en cada máquina |
 
 ## Regla de congelamiento (19/11/2026 a 04/12/2026)
 
