@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { leerEntrada, registrar } from "./lib/io.mjs";
 
-const entrada = await leerEntrada();
+const entrada = await leerEntrada({ fallaCerrada: false });
 const tokens = { entrada: 0, salida: 0, cache_lectura: 0, cache_escritura: 0 };
 try {
   for (const linea of readFileSync(entrada.transcript_path, "utf8").split("\n")) {

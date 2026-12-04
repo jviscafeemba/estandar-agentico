@@ -3,15 +3,47 @@
 // Rutas protegidas: .claude/protegidos.txt del proyecto (una por línea; "x/" = carpeta), o tests/ si no existe.
 // Una persona autoriza una prueba agregándola a .emba/pruebas-autorizadas.txt. Las pruebas nuevas que crea el
 // agente quedan en .emba/creados-por-agente.txt y las puede seguir editando.
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { leerAjustes, leerEntrada, registrar } from "./lib/io.mjs";
-import { PROTEGIDOS_POR_DEFECTO, comandoSobreProtegidos, conservaAserciones, escrituraProtegida, hayPersonaQueVe, leerLista } from "./lib/reglas-v3.mjs";
+import { PROTEGIDOS_POR_DEFECTO, comandoSobreProtegidos, conservaAserciones, escrituraProtegida, hayPersonaQueVe, leerLista, listasVencidas } from "./lib/reglas-v3.mjs";
 
 const entrada = await leerEntrada();
 const raiz = process.env.CLAUDE_PROJECT_DIR || entrada.cwd;
 if (!raiz) process.exit(0);
 const leer = (r) => (existsSync(join(raiz, r)) ? readFileSync(join(raiz, r), "utf8") : "");
+
+// 0.4.5: las listas valen para la rama en que se escribieron. Si la rama cambió (se unió el cambio o se pasó al
+// siguiente), se vacían antes de leerlas. Lo hace el hook, no el agente (las listas son archivos de control).
+function ramaActual() {
+  const git = join(raiz, ".git");
+  if (!existsSync(git)) return null;
+  let dir = git;
+  if (statSync(git).isFile()) {
+    // worktree: .git es un archivo «gitdir: <ruta>»
+    const gitdir = readFileSync(git, "utf8").match(/^gitdir:\s*(.+)$/m);
+    if (!gitdir) return null;
+    dir = resolve(raiz, gitdir[1].trim());
+  }
+  return readFileSync(join(dir, "HEAD"), "utf8").trim().replace(/^ref:\s*refs\/heads\//, "");
+}
+let rama = null;
+try {
+  rama = ramaActual();
+} catch {
+  rama = null; // sin HEAD legible no se toca nada
+}
+if (rama) {
+  const guardada = leer(".emba/rama-listas.txt").trim();
+  if (listasVencidas(guardada, rama)) {
+    for (const l of [".emba/pruebas-autorizadas.txt", ".emba/creados-por-agente.txt"]) if (existsSync(join(raiz, l))) writeFileSync(join(raiz, l), "");
+    registrar(entrada, { evento: "listas-vaciadas", hook: "proteger-pruebas", rama_anterior: guardada, rama });
+  }
+  if (guardada !== rama) {
+    mkdirSync(join(raiz, ".emba"), { recursive: true });
+    writeFileSync(join(raiz, ".emba", "rama-listas.txt"), rama + "\n");
+  }
+}
 const protegidos = existsSync(join(raiz, ".claude", "protegidos.txt")) ? leerLista(leer(".claude/protegidos.txt")) : PROTEGIDOS_POR_DEFECTO;
 const autorizadas = leerLista(leer(".emba/pruebas-autorizadas.txt"));
 const creados = leerLista(leer(".emba/creados-por-agente.txt"));

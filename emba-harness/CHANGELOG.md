@@ -1,5 +1,66 @@
 # Cambios de emba-harness
 
+## 0.4.5 · 04/12/2026 · parche de seguridad del método 1.0
+
+Parche dentro del congelamiento, por **riesgo de seguridad** (regla 1 de `docs/metodo-1.0.md`). Cierra en código los
+huecos que la propuesta 1.1 (`docs/propuesta-metodo-1.1.html`, «Lo que los hooks no cubren») dejó para «el próximo
+parche». Joaquín Viscafe aprobó hacerlo el 04/12/2026; unir el PR, con su OK en el chat.
+
+### Herramientas de la app y navegador integrado (E6)
+- **Falla:** `bloquear-salida` dejaba pasar todas las herramientas de la app (`mcp__ccd_*`): activar la unión
+  automática de un PR, mover la sesión a la nube, cambiar el modo de permisos (pasar a modo automático causó C-14) o
+  los ajustes. Del navegador integrado solo miraba «navegar»: un script (`javascript_tool`) o un clic podían llegar a
+  un sitio externo, o actuar en una pestaña que la persona tenía abierta con su sesión.
+- **Arreglo:**
+  - Regla `app-control`: se bloquean las herramientas de la app cuyo nombre cambia el control (`merge`, `cloud`,
+    `permission`, `setting`, `remote`, `share`, `publish`, `auto`) y `start_session` fuera de la máquina (`target`
+    que no es local, `host`, `repository` o `environment`). Leer (`get_`, `list_`, `read_`) y las de turno
+    (`update_plan`, `wrap_up`) pasan.
+  - Regla `navegador-actua`: en el navegador integrado se bloquean `javascript_tool`, `form_input`, subir archivos y
+    los clics o el tecleo de `computer`, también dentro de `browser_batch`. Mirar (captura, desplazar, leer la
+    página, consola, red, pestañas) pasa.
+  - Las dos se habilitan con `herramienta <patrón>` en `.claude/salida-permitida.txt`, por herramienta (por ejemplo
+    `herramienta mcp__Claude_Browser__computer` deja hacer clic pero no navegar afuera ni correr scripts).
+
+### Configuración de Claude Code como archivo de control (E4)
+- **Falla:** desde `.claude/settings.json`, `settings.local.json` o `.mcp.json` el agente podía apagar el plugin o
+  los hooks; la tabla `.claude/carriles.yaml` decide dónde escribe cada carril.
+- **Arreglo:** los cuatro se suman a `CONTROL` (`hooks/lib/reglas-v3.mjs`): ni Edit/Write ni el shell los escriben.
+  La skill `nuevo-proyecto` pasa `.claude/settings.json` a «lo que escribe una persona». La política
+  (`politica/managed-settings.json`) suma `carriles.yaml` y `.emba/rama-listas.txt` a sus `deny`.
+
+### Uniones retiradas
+- **Falla:** la línea `merge <rama base>` de `salida-permitida.txt` dejaba al agente unir PR a ramas que no eran la
+  principal. En el método 1.1 unir lo hace siempre una persona.
+- **Arreglo:** `gh pr merge` se bloquea siempre. Si la lista todavía tiene una línea `merge`, el motivo dice que se
+  retiró. `bloquear-salida` ya no consulta `gh pr view` (se quita `EMBA_CONSULTAR_PR`).
+
+### Listas de pruebas por cambio (E4)
+- **Falla:** `.emba/pruebas-autorizadas.txt` y `.emba/creados-por-agente.txt` no se vaciaban al unir: una prueba
+  autorizada o creada en un cambio seguía editable en los siguientes.
+- **Arreglo:** `proteger-pruebas` guarda la rama de las listas en `.emba/rama-listas.txt` (archivo de control) y, si
+  la rama actual es otra, vacía las dos listas y lo registra (`listas-vaciadas` en `.emba/metricas.jsonl`). Lee la
+  rama de `.git/HEAD`, también en worktrees. Sin git no toca nada. Al subir desde 0.4.4 anota la rama sin vaciar.
+
+### Hooks que fallan cerrados
+- **Falla:** solo la salida 2 bloquea. Un hook que no podía leer su entrada la tomaba como vacía y dejaba pasar; uno
+  que se caía con un error salía con 1 y también dejaba pasar.
+- **Arreglo:** `leerEntrada` (`hooks/lib/io.mjs`) bloquea con salida 2 si la entrada no es un objeto JSON y, desde
+  que se llama, convierte cualquier error no atrapado del hook en un bloqueo con motivo. El hook de métricas (Stop)
+  queda tolerante: en Stop la salida 2 no deja terminar el turno.
+
+### Queda sin cerrar
+- **`onFailure: "block"` sin comprobar de punta a punta.** Claude Code 2.1.330 lo acepta en cada hook
+  (`claude plugin validate`: valores `continue` o `block`; otro valor invalida el archivo). No se pudo correr la
+  prueba con un hook sin Node porque la sesión de la CLI estaba vencida. No se marca en `hooks.json` hasta probarlo:
+  un error del hook al importar su código (antes de `leerEntrada`), o la falta de Node, todavía dejan pasar.
+
+### Al subir desde 0.4.4
+- Si `.claude/salida-permitida.txt` tiene una línea `merge`, quitarla: ya no habilita nada.
+- Si una sesión hace clic o teclea en el navegador integrado, agregar `herramienta mcp__Claude_Browser__computer`
+  (y `…__form_input` o `…__javascript_tool` si hace falta).
+- Si el agente escribía `.claude/settings.json`, `.mcp.json` o `.claude/carriles.yaml`, ahora lo hace una persona.
+
 ## 0.4.4 · 03/12/2026 · parche de seguridad del método 1.0
 
 Parche dentro del congelamiento, por **riesgo de seguridad** (regla 1 de `docs/metodo-1.0.md`). Lo aprobó Joaquín

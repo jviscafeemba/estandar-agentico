@@ -186,42 +186,14 @@ test("bloquear-salida mira lo ejecutado: el texto de un mensaje o de un heredoc 
   assert.equal(textoEjecutado('git commit -m "a b"'), "git commit -m _");
 });
 
+// 0.4.5: las uniones con alcance se retiraron (dejaban unir a ramas que no eran la principal). gh pr merge se bloquea
+// siempre, con o sin línea merge; con la línea, el motivo dice que se retiró.
 const LISTA_MERGE = leerSalidaPermitida("merge piloto/integracion\nmerge main\n");
-const pr = (base, checks = [{ name: "ci", conclusion: "SUCCESS" }]) => () => ({ base, checks });
 
-test("uniones con alcance: base listada y CI en verde pasa; otra base, main o CI pendiente se bloquea", () => {
-  const ok = { permitidas: LISTA_MERGE, consultarPR: pr("piloto/integracion") };
-  for (const c of ["gh pr merge 12 --squash --delete-branch", "gh pr merge 12 --merge", "gh pr merge --squash", "gh pr merge 12 -s -t 'C-08 Interfaz'"])
-    assert.equal(salidaARed("Bash", { command: c }, ok), null, c);
-  const bloquea = (c, opciones) => assert.ok(salidaARed("Bash", { command: c }, opciones), c);
-  bloquea("gh pr merge 12 --squash", { permitidas: LISTA_MERGE, consultarPR: pr("otra/rama") });
-  bloquea("gh pr merge 12 --squash", { permitidas: LISTA_MERGE, consultarPR: pr("main") });
-  bloquea("gh pr merge 12 --squash", { permitidas: LISTA_MERGE, consultarPR: pr("piloto/integracion", [{ name: "ci", status: "IN_PROGRESS", conclusion: "" }]) });
-  bloquea("gh pr merge 12 --squash", { permitidas: LISTA_MERGE, consultarPR: pr("piloto/integracion", [{ name: "ci", conclusion: "FAILURE" }]) });
-  bloquea("gh pr merge 12 --squash", { permitidas: LISTA_MERGE, consultarPR: pr("piloto/integracion", []) });
-  bloquea("gh pr merge 12 --squash", { permitidas: LISTA_MERGE, consultarPR: () => null });
-  bloquea("gh pr merge 12 --admin", ok);
-  bloquea("gh pr merge 12 --auto", ok);
-  bloquea("gh pr merge 12 --repo otro/repo", ok);
-  bloquea("gh pr merge 12 13", ok);
-  bloquea("gh pr merge 12", { permitidas: leerSalidaPermitida("merge main\nmerge master\n"), consultarPR: pr("main") });
-  bloquea("gh pr merge 12", { permitidas: [], consultarPR: pr("piloto/integracion") });
-  const motivo = salidaARed("Bash", { command: "gh pr merge 12" }, { permitidas: LISTA_MERGE, consultarPR: pr("main") }).motivo;
-  assert.match(motivo, /main o master/);
-});
-
-test("hook bloquear-salida de punta a punta: merge con la respuesta de gh simulada", () => {
-  const proyecto = realpathSync.native(mkdtempSync(join(tmpdir(), "emba-merge-")));
-  mkdirSync(join(proyecto, ".claude"));
-  writeFileSync(join(proyecto, ".claude", "salida-permitida.txt"), "merge piloto/integracion\n");
-  const correrCon = (respuesta) =>
-    spawnSync(process.execPath, [join(HOOKS, "bloquear-salida.mjs")], {
-      input: JSON.stringify({ tool_name: "Bash", tool_input: { command: "gh pr merge 12 --squash" }, cwd: proyecto }),
-      encoding: "utf8",
-      env: { ...process.env, CLAUDE_PROJECT_DIR: proyecto, EMBA_CONSULTAR_PR: JSON.stringify(respuesta) },
-    });
-  assert.equal(correrCon({ base: "piloto/integracion", checks: [{ name: "ci", conclusion: "SUCCESS" }] }).status, 0);
-  const rojo = correrCon({ base: "piloto/integracion", checks: [{ name: "ci", conclusion: "FAILURE" }] });
-  assert.equal(rojo.status, 2);
-  assert.match(rojo.stderr, /CI sin terminar en verde: ci/);
+test("uniones: gh pr merge se bloquea siempre, aun con una línea merge en la lista", () => {
+  for (const c of ["gh pr merge 12 --squash --delete-branch", "gh pr merge 12 --merge", "gh pr merge --squash", "gh pr merge 12 --admin", "gh pr merge 12 --auto"]) {
+    assert.ok(salidaARed("Bash", { command: c }, { permitidas: LISTA_MERGE }), c);
+    assert.ok(salidaARed("Bash", { command: c }, { permitidas: [] }), c);
+  }
+  assert.match(salidaARed("Bash", { command: "gh pr merge 12" }, { permitidas: LISTA_MERGE }).motivo, /se retiró en la 0\.4\.5/);
 });

@@ -13,14 +13,35 @@ export function versionHarness() {
   }
 }
 
-export async function leerEntrada() {
-  let crudo = "";
-  for await (const trozo of process.stdin) crudo += trozo;
+// 0.4.5: los hooks de control fallan cerrados. Solo la salida 2 bloquea en Claude Code: si el hook no puede leer su
+// entrada o se cae con un error, antes dejaba pasar la acción. Ahora bloquea y dice por qué. El hook de métricas
+// (Stop) pide { fallaCerrada: false }: en Stop la salida 2 no deja terminar el turno.
+function bloquearPorFalla(detalle) {
   try {
-    return JSON.parse(crudo);
-  } catch {
-    return {}; // sin entrada legible no hay nada que evaluar
+    process.stderr.write(
+      `Bloqueado por emba-harness (falla cerrada): ${detalle}. Sin poder evaluar la acción, el hook no la deja pasar. ` +
+        "Avisale a la persona (puede ser una versión de Claude Code o del harness que no coinciden) y cerrá con ESPERA.\n",
+    );
+  } finally {
+    process.exit(2);
   }
+}
+
+export async function leerEntrada({ fallaCerrada = true } = {}) {
+  if (fallaCerrada) {
+    process.on("uncaughtException", (e) => bloquearPorFalla(`error interno del hook (${e?.message ?? e})`));
+    process.on("unhandledRejection", (e) => bloquearPorFalla(`error interno del hook (${e?.message ?? e})`));
+  }
+  let crudo = "";
+  try {
+    for await (const trozo of process.stdin) crudo += trozo;
+    const entrada = JSON.parse(crudo);
+    if (entrada && typeof entrada === "object" && !Array.isArray(entrada)) return entrada;
+  } catch {
+    // cae abajo
+  }
+  if (!fallaCerrada) return {};
+  bloquearPorFalla("no se pudo leer la entrada del hook (JSON ilegible o vacío)");
 }
 
 // 0.4.1: ajustes que un proyecto cambia a propósito, una línea por ajuste, en <proyecto>/.claude/ajustes-harness.txt

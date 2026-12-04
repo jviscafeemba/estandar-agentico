@@ -13,7 +13,6 @@ Las plantillas están en `<harness>/plantillas/` (`<harness>` = dos niveles arri
 2. Creá, sin pisar archivos existentes (si existen, proponé el cambio y esperá):
    - `AGENTS.md` desde `plantillas/AGENTS.md`, completado con lo que el agente **no** puede deducir del código;
    - `CLAUDE.md` desde `plantillas/CLAUDE.md`;
-   - `.claude/settings.json` desde `plantillas/settings.json`;
    - `docs/adr/`, `docs/requerimientos/requerimientos.md`, `docs/cambios/`, `RUNBOOK.md`;
    - `docs/plan/plan.md` desde `plantillas/plan.md`, con la tabla de **temas transversales**: cada tema se asigna a
      un cambio o queda «fuera de alcance (OK: persona, dd/mm/aaaa)». Preguntale a la persona; no lo decidas vos;
@@ -27,6 +26,8 @@ Las plantillas están en `<harness>/plantillas/` (`<harness>` = dos niveles arri
    - las entradas de `plantillas/gitignore` en `.gitignore`.
 3. **Lo que escribe una persona** (son archivos de control: el agente no puede escribirlos, y si los escribiera se
    estaría autorizando solo). Mostrale a la persona el contenido sugerido y pedile que los cree ella:
+   - `.claude/settings.json` desde `plantillas/settings.json` (0.4.5: desde ahí se apagan el plugin o los hooks; lo
+     mismo vale para `.claude/settings.local.json`, `.mcp.json` y `.claude/carriles.yaml`);
    - `.claude/protegidos.txt`: una carpeta de pruebas por línea, terminada en `/` (por ejemplo `tests/`,
      `api/tests/`, `web/tests/`). Sin este archivo el hook solo protege `tests/` (F-P-12);
    - `.claude/salida-permitida.txt`, solo si una sesión orquestadora va a hacer push y abrir PR: desde
