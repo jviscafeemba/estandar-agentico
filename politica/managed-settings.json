@@ -24,6 +24,7 @@
       "Edit(**/.claude/protegidos.txt)",
       "Edit(**/.claude/salida-permitida.txt)",
       "Edit(**/.claude/ajustes-harness.txt)",
+      "Edit(**/.claude/ajustes-harness.local.txt)",
       "Edit(**/.emba/pruebas-autorizadas.txt)",
       "Edit(**/.emba/creados-por-agente.txt)",
       "Edit(**/.claude/settings.json)",
@@ -32,12 +33,9 @@
       "Edit(**/.claude/carriles.yaml)",
       "Edit(**/.emba/rama-listas.txt)"
     ],
-    "disableBypassPermissionsMode": "disable",
-    "disableAutoMode": "disable"
+    "disableBypassPermissionsMode": "disable"
   },
-  "disableAutoMode": "disable",
   "env": {
-    "EMBA_PERFIL": "guiado",
     "DISABLE_FEEDBACK_COMMAND": "1",
     "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1"
   },
@@ -45,7 +43,11 @@
   "strictKnownMarketplaces": [
     {
       "source": "directory",
-      "path": "<ruta-absoluta-al-repo>"
+      "path": "<ruta-absoluta-al-repo-del-metodo>"
+    },
+    {
+      "source": "directory",
+      "path": "<ruta-absoluta-a-la-copia-local-de-emba-brain>"
     }
   ]
 }
