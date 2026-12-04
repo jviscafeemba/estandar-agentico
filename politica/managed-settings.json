@@ -20,7 +20,15 @@
       "Bash(git reset --hard:*)",
       "PowerShell(git push --force:*)",
       "PowerShell(git push -f:*)",
-      "PowerShell(git reset --hard:*)"
+      "PowerShell(git reset --hard:*)",
+      "Edit(**/.claude/protegidos.txt)",
+      "Edit(**/.claude/salida-permitida.txt)",
+      "Edit(**/.claude/ajustes-harness.txt)",
+      "Edit(**/.emba/pruebas-autorizadas.txt)",
+      "Edit(**/.emba/creados-por-agente.txt)",
+      "Edit(**/.claude/settings.json)",
+      "Edit(**/.claude/settings.local.json)",
+      "Edit(**/.mcp.json)"
     ],
     "disableBypassPermissionsMode": "disable",
     "disableAutoMode": "disable"
