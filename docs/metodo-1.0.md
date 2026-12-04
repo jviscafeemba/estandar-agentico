@@ -1,4 +1,4 @@
-# Método agéntico EMBA 1.0 · congelado
+# Método agéntico EMBA 1.0 · vigente, sin congelamiento desde el 04/12/2026
 
 - **Fecha:** 19/11/2026. **Decidió:** Joaquín Viscafe, en el chat de la orquestadora de ai-desempeno: «Sí, las dos»,
   sobre congelar el método y escribir el informe final.
@@ -23,7 +23,16 @@
 | C-08 «Interfaz», corrida 2 (16 y 17/11/2026) | 0.4.2 | Diseño elegido por una persona y mirada antes del PR; unido (PR #17). 8 rondas de spec y unos 154 USD | `ai-desempeno/docs/piloto/informe-metodo-04.html` |
 | C-09 «Listo para el piloto de RRHH» (en curso) | 0.4.3 | Autorizar pruebas desde un subagente: funciona | Se suma al cerrarse |
 
-## Regla de congelamiento
+## Fin del congelamiento (04/12/2026)
+
+- **Decidió:** Joaquín Viscafe, en el chat de la sesión de análisis del método: «quita el congelamiento».
+- **Qué cambia:** la 1.1 se arma ahora, sin esperar la revisión del 15/01/2027. Sus decisiones se toman una a una
+  y quedan en `docs/propuesta-metodo-1.1.html`. Las mejoras anotadas abajo se pueden implementar.
+- **Qué no cambia:** todo cambio al método va por rama y PR, y se une con el OK de Joaquín en el chat. Los proyectos
+  siguen con la 1.0 (harness 0.4.6) hasta que la 1.1 esté probada.
+- La regla de abajo queda como historia.
+
+## Regla de congelamiento (19/11/2026 a 04/12/2026)
 
 1. El método no cambia por mejoras. Solo se publica un parche (0.4.x) si una falla **bloquea** el trabajo de un
    proyecto: un hook que impide un paso legítimo sin alternativa, un script roto o un riesgo de seguridad.

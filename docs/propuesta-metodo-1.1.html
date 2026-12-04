@@ -112,7 +112,7 @@ footer { border-top: 1px solid var(--linea); padding-top: 20px; font-size: 0.875
     </div>
     <dl>
       <div><dt>Fecha</dt><dd>04/12/2026</dd></div>
-      <div><dt>Versión vigente</dt><dd>1.0, congelada el 19/11/2026</dd></div>
+      <div><dt>Versión vigente</dt><dd>1.0, sin congelamiento desde el 04/12/2026</dd></div>
       <div><dt>Evidencia</dt><dd>ai-desempeno, C-00 a C-14</dd></div>
       <div><dt>Prueba completa</dt><dd>Rehacer el frontend de ai-desempeno</dd></div>
       <div><dt>Contacto</dt><dd>Joaquín Viscafe (Desarrollo)</dd></div>
@@ -529,7 +529,7 @@ footer { border-top: 1px solid var(--linea); padding-top: 20px; font-size: 0.875
     <h2>Decisiones</h2>
     <p class="nota"><b>Ya decidido el 03/12/2026:</b> se unió el parche de seguridad 0.4.4 (PR #12), con la aprobación de Joaquín solo; la decisión de empresa ADR-E002 pide dos revisores para los hooks, algo que hoy no se cumple. Los proyectos que usen Claude in Chrome, el navegador integrado fuera de localhost, correo o artefactos necesitan su línea en <code>salida-permitida.txt</code>. El repositorio del método sigue público.</p>
     <ol class="decisiones">
-      <li><b>¿Se hace una excepción al congelamiento de la 1.0?</b><span>La 1.0 se congeló el 19/11/2026 hasta su revisión. Armar la 1.1 ahora, en una rama, y probarla rehaciendo el frontend adelanta esa revisión. Los demás proyectos siguen con la 1.0. Necesita una decisión explícita.</span></li>
+      <li><b>Decidido el 04/12/2026: se quita el congelamiento de la 1.0.</b><span>La 1.1 se arma ahora, por rama y PR, sin esperar la revisión del 15/01/2027. Los proyectos siguen con la 1.0 (harness 0.4.6) hasta que la 1.1 esté probada.</span></li>
       <li><b>Con el repositorio del método público (decidido el 03/12/2026), ¿dónde vive el brain de empresa real?</b><span>El repositorio público solo puede tener normas genéricas. El glosario, el mapa de sistemas y la clasificación reales necesitan un repositorio privado. Hoy el glosario, el mapa y los documentos fiscales son ejemplos y están marcados así; la clasificación de datos está vigente.</span></li>
       <li><b>¿Se instala en cada máquina la política que prohíbe los modos automático y sin permisos?</b><span>Es lo único que asegura que una persona vea los diálogos. El borrador está listo; falta comprobar la clave exacta del modo automático.</span></li>
       <li><b>¿Van los tamaños 0 a 13 con sus dos reglas?</b><span>El riesgo sube el número y pasa la aprobación al líder técnico; la urgencia se marca aparte y la aprueba el líder técnico.</span></li>
