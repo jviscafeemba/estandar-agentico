@@ -26,7 +26,7 @@ poc-agentico/
 │   ├── scripts/                      verificar-proyecto, lint-brain, metricas, correr-evals
 │   ├── plantillas/                   AGENTS.md, CLAUDE.md, settings.json, ci.yml, gitignore
 │   └── tests/                        pruebas de hooks (con evasiones) y de scripts
-├── politica/managed-settings.json    política administrada (NO instalada)
+├── politica/<perfil>/managed-settings.json  política por perfil, guiado o autonomo (NO instalada)
 ├── proyectos/
 │   ├── demo-facturas/                BRAIN DE PROYECTO: AGENTS.md, ADR, requerimientos, specs, evals
 │   └── demo-inventario/

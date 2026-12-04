@@ -1,5 +1,29 @@
 # Cambios de emba-harness
 
+## 0.5.0 · 04/12/2026 · perfiles y método 1.1
+
+Construye las decisiones 3, 5, 6 y 7 de la 1.1 (`docs/metodo-1.0.md`). Joaquín pidió construirlo todo de una vez el
+04/12/2026; unir, con su OK en el chat.
+
+- **Perfiles.** El perfil llega en `EMBA_PERFIL`, que pone la política de la máquina: `politica/guiado` (sin modo
+  automático ni sin permisos) o `politica/autonomo` (con modo automático). Sin política, el harness trata a la
+  persona como guiado. Lógica en `hooks/lib/perfil.mjs`.
+- **Piezas que se apagan.** Línea `apagar <pieza>` en `.claude/ajustes-harness.txt`, solo en el perfil autónomo:
+  pruebas-protegidas, revision-por-agente, chequeos-ocultos, diseno-y-mirada, carriles, metricas, lecciones. Los
+  hooks de pruebas, carriles y métricas las respetan; las skills las leen del contexto del inicio de sesión. El núcleo
+  no se apaga: una línea que lo nombra se ignora y se avisa. Con pruebas apagadas, los archivos de control siguen
+  protegidos.
+- **Hook nuevo `perfil-sesion.mjs` (SessionStart):** le dice al agente el perfil y las piezas apagadas.
+- **Hook nuevo `habilidades.mjs` (PreToolUse sobre Skill, `onFailure: "block"`):** las cuatro skills del flujo ya no
+  tienen `disable-model-invocation`; en el guiado la app pide confirmar y, sin persona que vea el diálogo, se bloquea.
+- **Check `revision-formal`** (`plantillas/revision-formal.yml` y `.mjs`): no deja unir un PR con `tamaño-8`,
+  `tamaño-13`, `riesgo` o `urgencia` sin una revisión aprobada de una persona distinta del autor; `riesgo` exige
+  tamaño 5 o más. Donde no hay Actions se corre a mano. `nuevo-proyecto` lo instala.
+- **Norma:** `emba-brain/estandares/flujo-de-trabajo.md` sin líder técnico: el agente es el autor y aprueba el
+  desarrollador que pidió el cambio.
+- **Sin comprobar todavía con la CLI:** que `env` de la política llegue a los hooks, y el diálogo de Skill en la app
+  (el campo es `skill`, como en el esquema de la herramienta). Probarlo al instalar la primera política.
+
 ## 0.4.6 · 04/12/2026 · hooks de control que fallan cerrados
 
 Cierra lo que la 0.4.5 dejó «sin cerrar». Joaquín Viscafe aprobó abrir el PR el 04/12/2026; unir, con su OK en el chat.

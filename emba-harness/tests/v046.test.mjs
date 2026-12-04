@@ -13,7 +13,7 @@ const hooksDe = (evento) => (config.hooks[evento] ?? []).flatMap((g) => g.hooks)
 
 test("0.4.6: cada hook de control (PreToolUse) tiene onFailure block", () => {
   const pre = hooksDe("PreToolUse");
-  assert.equal(pre.length, 5);
+  assert.ok(pre.length >= 5); // 0.5.0 sumó el hook de habilidades
   for (const h of pre) assert.equal(h.onFailure, "block", `falta onFailure en ${h.command}`);
 });
 
