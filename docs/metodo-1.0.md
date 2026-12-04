@@ -1,4 +1,4 @@
-# Método agéntico EMBA 1.0 · congelado
+# Método agéntico EMBA 1.0 · vigente, sin congelamiento desde el 04/12/2026
 
 - **Fecha:** 19/11/2026. **Decidió:** Joaquín Viscafe, en el chat de la orquestadora de ai-desempeno: «Sí, las dos»,
   sobre congelar el método y escribir el informe final.
@@ -23,7 +23,33 @@
 | C-08 «Interfaz», corrida 2 (16 y 17/11/2026) | 0.4.2 | Diseño elegido por una persona y mirada antes del PR; unido (PR #17). 8 rondas de spec y unos 154 USD | `ai-desempeno/docs/piloto/informe-metodo-04.html` |
 | C-09 «Listo para el piloto de RRHH» (en curso) | 0.4.3 | Autorizar pruebas desde un subagente: funciona | Se suma al cerrarse |
 
-## Regla de congelamiento
+## Fin del congelamiento (04/12/2026)
+
+- **Decidió:** Joaquín Viscafe, en el chat de la sesión de análisis del método: «quita el congelamiento».
+- **Qué cambia:** la 1.1 se arma ahora, sin esperar la revisión del 15/01/2027. Sus decisiones se toman una a una
+  y quedan en `docs/propuesta-metodo-1.1.html`. Las mejoras anotadas abajo se pueden implementar.
+- **Qué no cambia:** todo cambio al método va por rama y PR, y se une con el OK de Joaquín en el chat. Los proyectos
+  siguen con la 1.0 (harness 0.4.6) hasta que la 1.1 esté probada.
+- La regla de abajo queda como historia.
+
+## Decisiones de la 1.1
+
+Las decide Joaquín Viscafe en el chat de la sesión de análisis del método; el detalle de cada una está en
+`docs/propuesta-metodo-1.1.html`, sección «Decisiones».
+
+| # | Fecha | Decisión | Pendiente para cumplirla |
+| --- | --- | --- | --- |
+| 1 | 04/12/2026 | Se quita el congelamiento de la 1.0 | — |
+| 2 | 04/12/2026 | El brain de empresa real va a un repositorio privado aparte; el público queda con normas genéricas y ejemplos | Crear el repositorio privado, mover lo real y apuntar el harness a su copia local |
+| 3 | 04/12/2026 | Dos perfiles por persona. **Guiado** (recién empieza con IA): política con los modos automático y sin permisos prohibidos; no apaga nada. **Autónomo** (sabe usar IA): modo automático permitido, sin permisos prohibido; puede apagar a mano las piezas no críticas. **Núcleo que nadie apaga:** secretos, comandos peligrosos, salida de la máquina, archivos de control y configuración de Claude Code, modo sin permisos prohibido, unir a la rama principal solo con aprobación de una persona, y cambios de tamaño 8, de riesgo o urgentes aprobados por una persona con una revisión formal en GitHub. **Se puede apagar** (solo una persona, en `.claude/ajustes-harness.txt`, y queda en el PR): modo automático, pruebas protegidas, revisión por otro agente, chequeos ocultos y OpenSpec, diseño y mirada (salvo primeras pantallas), carriles, métricas y lecciones. Joaquín asigna el perfil | Segundo archivo de política (sin `disableAutoMode`); apagar piezas en el harness; criterio para pasar de guiado a autónomo; instalar la política en cada máquina |
+| 4 | 04/12/2026 | Tamaños 0, 1, 2, 3, 5, 8 y 13 con dos reglas: el riesgo sube a 5 como mínimo y exige una revisión formal en GitHub (es núcleo, vale para los dos perfiles); la urgencia se marca aparte, se aprueba igual en GitHub y la revisión de los agentes va después de unir. Aprueba el desarrollador (decisión 7) | Plantilla de estimación en el harness |
+| 5 | 04/12/2026 | Un check de GitHub no deja unir un PR con etiqueta `tamaño-8`, `riesgo` o `urgencia` sin una revisión formal aprobada en GitHub por una persona, que el agente no puede dar. No cubre una estimación de menos sin etiqueta: eso lo atajan CODEOWNERS en las rutas sensibles. Es parte del núcleo | Escribir el check (GitHub Actions) y su plantilla; que el agente suba y abra PR con una cuenta de GitHub propia, porque GitHub no deja que el autor de un PR lo apruebe; plan para proyectos sin Actions |
+| 6 | 04/12/2026 | Las habilidades del flujo (`proponer-cambio`, `revisar`, `cerrar-fase`, `nuevo-proyecto`) las puede arrancar el agente. Perfil guiado: un diálogo de la app pide confirmar a la persona. Perfil autónomo: sin diálogo. La salida de `nuevo-proyecto` sigue necesitando su línea en `salida-permitida.txt` | Quitar `disable-model-invocation` de las cuatro; hook que lee el perfil en `ajustes-harness.txt` y pide confirmación al guiado |
+| 7 | 04/12/2026 | No hay rol de líder técnico: el desarrollador que pidió el cambio aprueba todo, en los dos perfiles. Tamaño 8, riesgo y urgencia, con revisión formal en GitHub (núcleo y check de la decisión 5); el resto, en el chat. La norma «el autor nunca aprueba su propio cambio» se ajusta: el autor es el agente y el desarrollador lo aprueba como revisor. Donde la propuesta dice «líder técnico», aprueba el desarrollador | Cambiar la norma de aprobación en `emba-brain`; reescribir la propuesta sin el rol de líder técnico |
+| 8 | 04/12/2026 | Se usa solo la versión publicada de Claude Code, con la actualización automática de la app; no hay chequeo de versión propio. `onFailure: "block"` pide 2.1.295 o posterior, que la versión publicada ya cumple | Que nadie fije ni desactive la actualización automática (anotarlo en la guía) |
+| 9 | 04/12/2026 | El plan de Claude, quién lo paga y sus topes no son del método: los decide la empresa aparte. El método solo pide: Claude Code en la app de escritorio con actualización automática; poder instalar la política de cada perfil; cuentas que la empresa pueda dar de baja; poder ver el gasto por persona o por cambio | — |
+
+## Regla de congelamiento (19/11/2026 a 04/12/2026)
 
 1. El método no cambia por mejoras. Solo se publica un parche (0.4.x) si una falla **bloquea** el trabajo de un
    proyecto: un hook que impide un paso legítimo sin alternativa, un script roto o un riesgo de seguridad.

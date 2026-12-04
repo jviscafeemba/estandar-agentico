@@ -1,6 +1,7 @@
 # Prueba de concepto — Estándar agéntico EMBA
 
-> **Método 1.0, congelado el 19/11/2026** (`emba-harness` 0.4.3). Regla de congelamiento y mejoras anotadas:
+> **Método 1.0, vigente** (`emba-harness` 0.4.6). El congelamiento se levantó el 04/12/2026 para armar la 1.1
+> (`docs/propuesta-metodo-1.1.html`). Parches, decisiones y mejoras anotadas:
 > [`docs/metodo-1.0.md`](docs/metodo-1.0.md).
 
 Implementa en pequeño la propuesta B+ del informe «Estándar agéntico EMBA» (29/10/2026): brain de empresa,
