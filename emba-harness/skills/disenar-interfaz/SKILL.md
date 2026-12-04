@@ -7,8 +7,8 @@ description: Paso de diseño visual del flujo EMBA, antes de la spec. Usar en el
 
 `<harness>` es la raíz del plugin: dos niveles arriba del directorio base de esta skill.
 
-> **Pieza apagable (0.5.0):** si el contexto del harness dice que «diseno-y-mirada» está apagada en este proyecto, salteá esta skill salvo en el primer cambio con pantallas del proyecto (ese no se salta nunca) y
-> anotalo en la sección «Piezas apagadas» del PR.
+> **Pieza apagable (0.6.0):** si el contexto del harness dice que «diseno-y-mirada» está apagada en esta máquina, salteá esta skill salvo en el primer cambio con pantallas del proyecto (ese no se salta nunca).
+> La persona la apagó en su máquina: no hace falta anotarlo en el PR.
 
 **Por qué existe (0.4.2, F-C08-05).** En la corrida 1 de C-08 de ai-desempeno todo lo automático pasó en verde: 296
 pruebas, axe sin violaciones y 5 rondas del revisor. Aun así, la app salió «horrible». El estilo era una tabla de

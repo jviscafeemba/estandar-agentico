@@ -22,22 +22,23 @@ Las plantillas están en `<harness>/plantillas/` (`<harness>` = dos niveles arri
    - si es nivel 3: `openspec/config.yaml` desde `plantillas/openspec-config.yaml`;
    - `.github/workflows/ci.yml` desde `plantillas/ci.yml`, y `scripts/ci-local.sh` desde `plantillas/ci-local.sh`
      con los mismos pasos, para cuando GitHub Actions no pueda correr;
-   - `.github/workflows/revision-formal.yml` y `scripts/revision-formal.mjs` desde `plantillas/` (0.5.0): el check
-     que no deja unir un PR con `tamaño-8`, `riesgo` o `urgencia` sin la revisión formal de una persona. Sin GitHub
-     Actions, la persona corre `node scripts/revision-formal.mjs <número de PR>` antes de unir;
    - las entradas de `plantillas/gitignore` en `.gitignore`.
 3. **Lo que escribe una persona** (son archivos de control: el agente no puede escribirlos, y si los escribiera se
    estaría autorizando solo). Mostrale a la persona el contenido sugerido y pedile que los cree ella:
    - `.claude/settings.json` desde `plantillas/settings.json` (0.4.5: desde ahí se apagan el plugin o los hooks; lo
-     mismo vale para `.claude/settings.local.json`, `.mcp.json` y `.claude/carriles.yaml`);
+     mismo vale para `.claude/settings.local.json`, `.mcp.json` y `.claude/carriles.yaml`). Desde la 0.6.0 declara
+     dos marketplaces: `emba-local` (el harness) y `emba-brain` (la copia local del repositorio privado del brain de
+     empresa, plugin `emba-empresa`);
    - `.claude/protegidos.txt`: una carpeta de pruebas por línea, terminada en `/` (por ejemplo `tests/`,
      `api/tests/`, `web/tests/`). Sin este archivo el hook solo protege `tests/` (F-P-12);
    - `.claude/salida-permitida.txt`, solo si una sesión orquestadora va a hacer push y abrir PR: desde
      `plantillas/salida-permitida.txt` (F-P-03);
    - `.claude/ajustes-harness.txt`, solo si el proyecto necesita alguno de los ajustes opcionales de los hooks
-     (`plantillas/ajustes-harness.txt`). Sin el archivo, todos quedan apagados.
-   - en GitHub (0.5.0): las etiquetas `tamaño-0` a `tamaño-13`, `riesgo` y `urgencia`; el check «revision-formal»
-     como obligatorio en la protección de la rama principal; y la cuenta de GitHub del agente con permiso de
-     escritura: el agente abre los PR con ella y el desarrollador los aprueba (el autor no puede aprobar su PR).
+     (`plantillas/ajustes-harness.txt`). Sin el archivo, todos quedan apagados. Ahí no se apagan piezas;
+   - `.claude/ajustes-harness.local.txt` no se crea: es de cada persona, en su máquina, si quiere apagar una pieza
+     no crítica (`plantillas/ajustes-harness.local.txt`, 0.6.0). No va a git;
+   - en GitHub, si el proyecto las quiere como guía de estimación: las etiquetas `tamaño-0` a `tamaño-13`, `riesgo` y
+     `urgencia`. Ningún check depende de ellas (método 1.2). El agente trabaja con la cuenta de GitHub del
+     desarrollador; no hay cuenta del agente.
    Cerrá con `ESPERA: <persona> (crear .claude/protegidos.txt…)` si todavía no están.
 4. Corré `node "<harness>/scripts/verificar-proyecto.mjs" .` y mostrá el resultado.

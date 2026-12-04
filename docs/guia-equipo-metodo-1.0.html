@@ -199,7 +199,7 @@ footer { border-top: 1px solid var(--linea); padding-top: 20px; font-size: 0.875
     <table>
       <thead><tr><th>Cerebro</th><th>Dónde</th><th>Qué guarda</th><th>Quién lo cuida</th></tr></thead>
       <tbody>
-        <tr><td><strong>Empresa · emba-brain</strong></td><td>Carpeta <span class="mono">emba-brain/</span> del repositorio del método</td><td>Las normas de EMBA que valen para todos los proyectos: cómo se trabaja, cómo se guardan los secretos, qué exige la integración continua, cómo deben verse las interfaces. También el glosario del negocio (empresa, factura, almacén…), el mapa de sistemas y las decisiones de empresa. Cada documento tiene un dueño y una fecha en que vence.</td><td>El área dueña de cada documento</td></tr>
+        <tr><td><strong>Empresa · emba-brain</strong></td><td>Repositorio privado <span class="mono">jviscafeemba/emba-brain</span>, clonado en su máquina (desde el método 1.2; la carpeta <span class="mono">emba-brain/</span> del repositorio del método queda como ejemplo genérico)</td><td>Las normas de EMBA que valen para todos los proyectos: cómo se trabaja, cómo se guardan los secretos, qué exige la integración continua, cómo deben verse las interfaces. También el glosario del negocio (empresa, factura, almacén…), el mapa de sistemas y las decisiones de empresa. Cada documento tiene un dueño y una fecha en que vence.</td><td>El área dueña de cada documento</td></tr>
         <tr><td><strong>Personal</strong></td><td>Carpeta propia de cada persona</td><td>Tareas, bitácora y lecciones de quien trabaja. Enlaza a los proyectos, no copia.</td><td>Cada persona</td></tr>
         <tr><td><strong>Proyecto</strong></td><td>El repositorio del proyecto</td><td>Las instrucciones para los agentes (<span class="mono">AGENTS.md</span>, corto), los requerimientos, las decisiones de arquitectura, el plan, los pendientes, las preguntas abiertas y el estilo visual.</td><td>El líder técnico del proyecto</td></tr>
       </tbody>
@@ -350,21 +350,24 @@ footer { border-top: 1px solid var(--linea); padding-top: 20px; font-size: 0.875
   <span class="etiqueta">Para empezar</span>
   <h2>Si va a usarlo en su proyecto</h2>
   <ol class="lista lectura">
-    <li>Hable con Joaquín para elegir el nivel del proyecto (1, 2 o 3) y para que le dé acceso al repositorio <span class="mono">jviscafeemba/estandar-agentico</span>.</li>
-    <li>Tenga instalados Claude Code y Node, y clone ese repositorio en su máquina. Si el proyecto es de nivel 3, instale también la herramienta OpenSpec.</li>
-    <li>En la carpeta de su proyecto, cree el archivo <span class="mono">.claude/settings.json</span> con este contenido, cambiando la ruta por la carpeta donde clonó el repositorio (con barras <span class="mono">/</span>):
+    <li>Hable con Joaquín para elegir el nivel del proyecto (1, 2 o 3) y para que le dé acceso a los repositorios <span class="mono">jviscafeemba/estandar-agentico</span> (el método) y <span class="mono">jviscafeemba/emba-brain</span> (el brain de empresa, privado).</li>
+    <li>Tenga instalados Claude Code y Node, y clone esos dos repositorios en su máquina. Si el proyecto es de nivel 3, instale también la herramienta OpenSpec.</li>
+    <li>En la carpeta de su proyecto, cree el archivo <span class="mono">.claude/settings.json</span> con este contenido, cambiando las rutas por las carpetas donde clonó los dos repositorios (con barras <span class="mono">/</span>):
 <pre class="bloque">{
   "extraKnownMarketplaces": {
     "emba-local": {
       "source": { "source": "directory", "path": "C:/Users/&lt;usuario&gt;/Proyectos/estandar-agentico" }
+    },
+    "emba-brain": {
+      "source": { "source": "directory", "path": "C:/Users/&lt;usuario&gt;/Proyectos/emba-brain" }
     }
   },
   "enabledPlugins": {
     "emba-harness@emba-local": true,
-    "emba-empresa@emba-local": true
+    "emba-empresa@emba-brain": true
   }
 }</pre>
-      Así se instalan las dos piezas: el harness (<span class="mono">emba-harness</span>) y el brain de empresa (<span class="mono">emba-empresa</span>).</li>
+      Así se instalan las dos piezas: el harness (<span class="mono">emba-harness</span>, del repositorio del método) y el brain de empresa (<span class="mono">emba-empresa</span>, del repositorio privado).</li>
     <li>Abra la carpeta del proyecto en Claude Code, acepte confiar en ella y escriba <span class="mono">/plugin</span> para comprobar que las dos aparecen instaladas.</li>
     <li>Escriba <span class="mono">/emba-harness:nuevo-proyecto</span>. El agente le pregunta el nombre, el líder técnico, el nivel y si tiene pantallas, y arma los archivos del proyecto: instrucciones para el agente, plan, pendientes y, si corresponde, estilo visual. Al final le muestra el contenido de dos o tres archivos de permisos (qué pruebas proteger, qué se puede publicar) que tiene que crear usted a mano.</li>
     <li>Lea <span class="mono">docs/metodo-1.0.md</span> en el repositorio del método: tiene las decisiones, los parches y lo que ya se sabe que falta.</li>

@@ -1,5 +1,5 @@
 # .claude/ajustes-harness.txt: lo escribe una PERSONA (el agente no puede editarlo: es un archivo de control).
-# Ajustes que un proyecto activa a propósito. Sin este archivo, todos están apagados. Un ajuste por línea.
+# Va a git. Ajustes que un proyecto activa a propósito. Sin este archivo, todos están apagados. Un ajuste por línea.
 # Cada bloqueo que queda en .emba/metricas.jsonl registra qué ajustes estaban activos.
 #
 #   pruebas-desde-raiz
@@ -12,19 +12,10 @@
 #       comillas («sed -i '16s/.*/x/' a.py», «grep 'secrets:' compose.yaml»). Los archivos, las opciones con valor
 #       y los patrones sin comillas se siguen mirando; .env y secrets/ siguen bloqueados.
 #
-#   apagar <pieza>   (0.5.0; solo en el perfil autónomo, ver politica/README.md)
-#       Apaga una pieza no crítica del método. Las piezas apagadas se nombran en el PR. Piezas:
-#         pruebas-protegidas   proteger-pruebas no bloquea pruebas (los archivos de control siguen protegidos)
-#         revision-por-agente  revisar no lanza el agente revisor; revisa la persona que aprueba
-#         chequeos-ocultos     sin verificación oculta ni revisor de spec (OpenSpec)
-#         diseno-y-mirada      sin disenar-interfaz ni mirar-producto, salvo en el primer cambio con pantallas
-#         carriles             el hook de carriles no limita
-#         metricas             no se registran los tokens por turno (los bloqueos sí)
-#         lecciones            cerrar-fase no propone lecciones
-#       El núcleo no se apaga: secretos, comandos-peligrosos, salida-de-la-maquina, archivos-de-control,
-#       modo-sin-permisos, aprobacion-para-unir, revision-formal. Una línea que lo nombre se ignora y se avisa.
+# Desde la 0.6.0 (método 1.2) las piezas NO se apagan acá: una línea «apagar <pieza>» en este archivo se ignora y se
+# avisa al empezar la sesión. Cada persona apaga piezas en su máquina, en .claude/ajustes-harness.local.txt, que no va
+# a git (plantilla: ajustes-harness.local.txt).
 #
 # Ejemplo:
 # pruebas-desde-raiz
 # secretos-patrones-citados
-# apagar carriles

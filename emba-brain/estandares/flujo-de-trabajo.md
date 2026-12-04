@@ -7,47 +7,52 @@ fuentes: [../decisiones/ADR-E001-desarrollo-agentico-federado.md]
 ---
 # Flujo de trabajo con agentes
 
+> Norma genérica del método (1.2). La versión que rige en la empresa está en su brain privado.
+
 1. **Propuesta** (`/emba-harness:proponer-cambio`): qué cambia, por qué y qué requerimientos (ID) cubre.
    No se implementa sin aprobación explícita del desarrollador que pidió el cambio.
 2. **Rama propia; primero la prueba que falla.**
 3. **Verificación con evidencia** (`/emba-harness:verificar`): salida real de las pruebas, no afirmaciones.
-4. **Revisión independiente** (`/emba-harness:revisar`): la hace un agente o una persona distinta del autor.
-   El autor nunca aprueba su propio cambio.
-5. **PR** con la evidencia; se une con CI en verde y la aprobación del desarrollador (ver «Quién aprueba»).
+4. **Revisión independiente** (`/emba-harness:revisar`): la hace un agente revisor que no vio la implementación.
+   Quien produce no aprueba: el agente es el autor y el desarrollador lo aprueba.
+5. **PR** con la evidencia. Se une con CI en verde y la aprobación del desarrollador en el chat; **lo une el
+   desarrollador** (ver «Quién aprueba»).
 6. **Cierre** (`/emba-harness:cerrar-fase`): actualizar ADR, RUNBOOK y guía de pruebas si algo cambió, y
    registrar lecciones candidatas en el brain de empresa.
 
 Se delega siempre al agente: redacción de propuestas, pruebas, implementación acotada, documentación.
 Revisa siempre una persona: seguridad, migraciones de datos, integraciones y todo lo irreversible.
 
-## Quién aprueba (método 1.1, decisiones 4, 5 y 7 del 04/12/2026)
+## Quién aprueba
 
-No hay rol de líder técnico. El **agente es el autor** del cambio y abre el PR con su propia cuenta de GitHub; el
-**desarrollador que pidió el cambio** lo aprueba como revisor. Nadie aprueba un PR propio.
+- El **desarrollador que pidió el cambio** aprueba todo; no hay otro rol que apruebe.
+- El agente trabaja con la **cuenta de GitHub del desarrollador**: con ella hace los commits, el push y abre el PR.
+  No hay una cuenta de GitHub aparte para el agente.
+- Como GitHub no deja aprobar un PR propio, la **aprobación del desarrollador queda en el chat** con el agente, por
+  escrito («OK, unir»). Después **el desarrollador une el PR a la rama principal** él mismo. El agente nunca une: el
+  harness bloquea `gh pr merge` siempre.
+- No se exige una revisión formal en GitHub ni hay un check que la pida.
 
-Cada PR lleva una etiqueta de tamaño: `tamaño-0`, `1`, `2`, `3`, `5`, `8` o `13`. Además:
+## Tamaño: guía de estimación
+
+Cada PR puede llevar una etiqueta de tamaño: `tamaño-0`, `1`, `2`, `3`, `5`, `8` o `13`. Además:
 
 - `riesgo` (seguridad, datos, integraciones, algo irreversible) sube el tamaño a **5 como mínimo**;
-- `urgencia` se marca aparte, sin cambiar el tamaño.
+- `urgencia` se marca aparte, sin cambiar el tamaño; la revisión por agente puede ir después de unir.
 
-| El PR lleva | Aprueba el desarrollador |
-| --- | --- |
-| `tamaño-0` a `tamaño-5`, sin `riesgo` ni `urgencia` | En el chat con el agente |
-| `tamaño-8`, `tamaño-13`, `riesgo` o `urgencia` | Con una **revisión formal aprobada en GitHub** |
+Son una **guía para estimar** y para que el desarrollador sepa cuánto cuidado poner antes de dar su OK. Ningún
+check las exige ni bloquea la unión.
 
-El check `revision-formal` (plantilla del harness 0.5) no deja unir el segundo grupo sin esa revisión, y es
-obligatorio en la protección de la rama principal. Donde no hay GitHub Actions, el desarrollador corre
-`node scripts/revision-formal.mjs <número de PR>` antes de unir.
+## Piezas del método
 
-## Perfiles (decisión 3)
+Un solo perfil para todos y una sola política administrada (`politica/managed-settings.json`).
 
-Joaquín asigna a cada persona un perfil, que llega con la política de su máquina (`politica/`):
-
-- **guiado**: sin modo automático ni modo sin permisos; no apaga piezas; las skills del flujo piden confirmación.
-- **autónomo**: modo automático permitido (el modo sin permisos no); puede apagar a mano piezas no críticas en
-  `.claude/ajustes-harness.txt` (pruebas protegidas, revisión por otro agente, chequeos ocultos y OpenSpec, diseño
-  y mirada salvo las primeras pantallas, carriles, métricas y lecciones). Las piezas apagadas se nombran en el PR.
-
-El **núcleo** no lo apaga nadie: secretos, comandos peligrosos, salida de la máquina, archivos de control y
-configuración de Claude Code, modo sin permisos prohibido, unir a la rama principal solo con aprobación de una
-persona, y la revisión formal de los cambios de tamaño 8 o más, de riesgo o urgentes.
+- **Todo empieza encendido.** Una persona puede apagar piezas no críticas **en su máquina**, con líneas
+  `apagar <pieza>` en `.claude/ajustes-harness.local.txt` del proyecto. Ese archivo no va a git y no queda registro
+  en el PR.
+- **Se puede apagar:** el bloqueo del modo automático, el diálogo para lanzar las skills del flujo, pruebas
+  protegidas, revisión por otro agente, chequeos ocultos y OpenSpec, diseño y mirada (salvo las primeras pantallas),
+  carriles, métricas y lecciones.
+- **El núcleo no lo apaga nadie:** secretos, comandos peligrosos, salida de la máquina, archivos de control y
+  configuración de Claude Code, modo sin permisos prohibido, y unir a la rama principal solo con aprobación de una
+  persona.

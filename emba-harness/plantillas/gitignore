@@ -5,3 +5,5 @@
 secrets/
 .emba/
 node_modules/
+# Piezas que cada persona apaga en su máquina (harness 0.6.0); no va a git
+.claude/ajustes-harness.local.txt

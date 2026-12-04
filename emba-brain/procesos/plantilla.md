@@ -3,13 +3,12 @@ dueño: plataforma-agentica
 estado: candidata
 revisado: 2026-11-27
 vence: 2027-01-26
-fuentes: ["ai-genesys, Fase 1.5 (gobernanza): docs/procesos/plantilla.md (23/11/2026)", README.md]
+fuentes: [README.md]
 ---
 # Plantilla de página de proceso
 
 Copiar el bloque a una página del repo del proyecto y llenar. Ubicación sugerida, no obligatoria:
 `docs/procesos/<area>/<proceso>.md`. Reglas: [README.md](README.md).
-Ejemplo lleno: [ai-genesys, Finanzas](https://github.com/gcastillo-emba/ai-genesys/tree/main/docs/procesos/finanzas).
 
 ```markdown
 # <AREA>-Pnn · <Nombre del proceso>

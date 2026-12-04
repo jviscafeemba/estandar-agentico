@@ -1,5 +1,58 @@
 # Cambios de emba-harness
 
+## 0.6.0 · 04/12/2026 · método 1.2: un solo perfil, sin revisión formal, brain privado
+
+Construye el método 1.2 (`docs/metodo-1.0.md`, sección «Método 1.2»). Lo decidió Joaquín Viscafe el 04/12/2026, en el
+chat de la orquestadora; unir, con su OK en el chat. Reemplaza las decisiones 3, 5 y 7 de la 1.1 y lo de la cuenta de
+GitHub del agente.
+
+- **Un solo perfil, todo encendido.** Se quitan los perfiles guiado y autónomo, `hooks/lib/perfil.mjs` y la variable
+  `EMBA_PERFIL`. La lógica pasa a `hooks/lib/piezas.mjs`.
+- **Piezas que se apagan en la máquina.** Línea `apagar <pieza>` en `.claude/ajustes-harness.local.txt`: no va a git
+  (la plantilla de `.gitignore` lo excluye), es archivo de control (el agente no lo escribe; también en la política) y
+  no queda registro en el PR. Piezas: `modo-automatico`, `dialogo-habilidades`, `pruebas-protegidas`,
+  `revision-por-agente`, `chequeos-ocultos`, `diseno-y-mirada`, `carriles`, `metricas`, `lecciones`. Plantilla nueva
+  `plantillas/ajustes-harness.local.txt`.
+- **El archivo versionado ya no apaga.** Una línea `apagar` en `.claude/ajustes-harness.txt` se ignora y se avisa al
+  empezar la sesión; los demás ajustes de ese archivo (`pruebas-desde-raiz`, `secretos-patrones-citados`…) siguen.
+- **Núcleo:** secretos, comandos peligrosos, salida de la máquina, archivos de control, modo sin permisos y aprobación
+  para unir. Sale `revision-formal`.
+- **`perfil-sesion.mjs` pasa a `piezas-sesion.mjs`** (SessionStart): informa solo las piezas apagadas en la máquina y
+  las líneas ignoradas. Ya no pide nombrarlas en el PR; las skills tampoco.
+- **`habilidades.mjs`:** con `dialogo-habilidades` encendida (por defecto) la app pide confirmar las cuatro skills del
+  flujo y, sin persona que vea el diálogo, se bloquea; apagada en la máquina, pasan sin diálogo.
+- **Hook nuevo `modo-automatico.mjs`** (PreToolUse sobre `*`, `onFailure: "block"`): bloquea toda herramienta en modo
+  `auto` salvo `apagar modo-automatico` en el archivo local, y en modo `bypassPermissions` siempre (núcleo).
+- **Supuesto a confirmar por Joaquín: el modo automático.** Como «todo activado» incluye el diálogo de confirmación, el
+  modo automático queda como pieza que se apaga localmente. La política única **no** lleva `disableAutoMode`, para que
+  se pueda prender en la máquina; lo frena el hook de arriba. Si Joaquín prefiere que la política lo prohíba para
+  todos, se agrega `disableAutoMode` y la pieza `modo-automatico` deja de tener efecto.
+- **Política única** `politica/managed-settings.json` (se quitan `politica/guiado` y `politica/autonomo`): el núcleo de
+  la de guiado, sin `disableAutoMode` ni `EMBA_PERFIL`, con `Edit(**/.claude/ajustes-harness.local.txt)` en `deny` y
+  dos marketplaces aprobados (el del método y la copia local del brain privado).
+- **Sin check `revision-formal`.** Se quitan `plantillas/revision-formal.*` y el paso de `nuevo-proyecto` que los
+  instalaba. Las etiquetas de tamaño quedan como guía de estimación, sin check. `nuevo-proyecto` ya no pide la cuenta
+  de GitHub del agente: el agente usa la del desarrollador, que aprueba en el chat y une él mismo.
+- **Brain privado.** `plantillas/settings.json` declara dos marketplaces: `emba-local` (el harness) y `emba-brain` (la
+  copia local del repositorio privado), y habilita `emba-empresa@emba-brain`. `emba-brain/` de este repositorio queda
+  como ejemplo genérico; `verificar-todo.mjs` corre también el lint del privado si encuentra su copia.
+- **`onFailure: "block"`, revisado.** Lo llevan los 7 hooks de `PreToolUse`, incluido el nuevo de modo automático;
+  no los de `SessionStart` ni `Stop`, que no deben frenar la sesión. Efecto del nuevo: si Node falta o el hook se cae,
+  se bloquea toda herramienta (antes ya se bloqueaba casi todo por `bloquear-secretos`). Probado con una entrada
+  ilegible (salida 2); el caso «sin Node» sigue comprobado solo con la 2.1.330 (ver 0.4.6).
+- **Pruebas:** `tests/v060.test.mjs` (29). Las de la 0.5.0 (`tests/v050.test.mjs`, perfiles y revision-formal) se
+  quitan; ver la nota de la PR si el borrado quedó pendiente de una persona.
+
+### Al subir desde 0.5.0
+- Quitar la política del perfil de la máquina e instalar `politica/managed-settings.json`, con las dos rutas.
+- Si un proyecto tenía `apagar …` en `.claude/ajustes-harness.txt`, moverlo al archivo local de cada persona que lo
+  quiera (y agregar `.claude/ajustes-harness.local.txt` al `.gitignore`).
+- Quien usaba el modo automático (perfil autónomo) escribe `apagar modo-automatico` y, si quiere,
+  `apagar dialogo-habilidades` en su archivo local.
+- Borrar `.github/workflows/revision-formal.yml` y `scripts/revision-formal.mjs` donde se instalaron, y quitar el
+  check de la protección de la rama.
+- Clonar el brain privado y actualizar `.claude/settings.json` desde la plantilla.
+
 ## 0.5.0 · 04/12/2026 · perfiles y método 1.1
 
 Construye las decisiones 3, 5, 6 y 7 de la 1.1 (`docs/metodo-1.0.md`). Joaquín pidió construirlo todo de una vez el

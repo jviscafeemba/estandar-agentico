@@ -3,11 +3,11 @@ dueño: plataforma-agentica
 estado: candidata
 revisado: 2026-11-27
 vence: 2027-01-26
-fuentes: ["ai-genesys, Fase 1.5 (gobernanza): docs/procesos/ (23/11/2026)", ../seguridad-datos/clasificacion.md]
+fuentes: [plantilla.md, ../seguridad-datos/clasificacion.md]
 ---
 # Páginas de proceso
 
-> Candidata: sale de un solo proyecto (ai-genesys, Fase 1.5). Se aplica como las lecciones candidatas
+> Norma genérica del método, candidata: sale de un solo proyecto. Se aplica como las lecciones candidatas
 > ([lecciones/README.md](../lecciones/README.md)) hasta que la retro la promueva o la descarte.
 
 ## Qué es
@@ -18,9 +18,7 @@ proyecto, no aquí; la ubicación sugerida, no obligatoria, es `docs/procesos/<a
 reglas comunes.
 
 - Plantilla: [plantilla.md](plantilla.md).
-- Ejemplo real (8 procesos de Finanzas, con matriz de dueños):
-  [ai-genesys `docs/procesos/`](https://github.com/gcastillo-emba/ai-genesys/tree/main/docs/procesos).
-  Se enlaza, no se copia.
+- Los ejemplos reales de la empresa se enlazan desde su brain privado; no se copian aquí.
 
 ## Cuándo se escribe
 
@@ -52,8 +50,8 @@ página cita referencias, nunca importes ni nombres de clientes o personas.
   En operaciones de diseño o configuración del sistema se abre en quién decide, quién ejecuta y quién autoriza. Si
   nadie sabe, eso es el hallazgo.
 - **Dueño**: la persona que responde por el dato del proceso. Sale de la **matriz de dueños** del proyecto (un YAML,
-  una fila por proceso; molde en la plantilla). Regla para toda EMBA (27/11/2026): mientras el área no nombre a
-  alguien, el líder técnico del proyecto es dueño **provisional** y la página lo dice.
+  una fila por proceso; molde en la plantilla). Mientras el área no nombre a alguien, el desarrollador
+  responsable del proyecto es dueño **provisional** y la página lo dice.
 
 ## Pendientes y preguntas
 

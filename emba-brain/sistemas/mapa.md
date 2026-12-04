@@ -7,7 +7,8 @@ fuentes: ["inventario de sistemas (ejemplo de la prueba de concepto)"]
 ---
 # Mapa de sistemas
 
-> Ejemplo para la prueba de concepto; no describe la infraestructura real.
+> Ejemplo **ficticio** para las demos de este repositorio; no describe la infraestructura real. El mapa real de la
+> empresa está en su brain privado.
 
 | Sistema | Qué hace | Cómo se integra | Clase de datos |
 | --- | --- | --- | --- |

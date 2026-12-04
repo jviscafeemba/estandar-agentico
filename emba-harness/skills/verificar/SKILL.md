@@ -20,6 +20,6 @@ en ESPERA). La vía por script, sin la skill, es la misma: `node "<harness>/scri
 3. Reportá la evidencia **tal como salió**: comando, cantidad de pruebas, fallas. Si algo falla, decilo con
    la salida; no lo describas como "casi listo".
 4. Si el chequeo avisa un requerimiento sin pruebas que este cambio debía cubrir, agregá la prueba.
-5. Si el proyecto tiene `docs/verificacion-oculta.md` y «chequeos-ocultos» está apagada (0.5.0), no corras esos
-   chequeos y anotalo en el PR.
+5. Si el proyecto tiene `docs/verificacion-oculta.md` y «chequeos-ocultos» está apagada en esta máquina (0.6.0), no
+   corras esos chequeos.
 6. No marques el trabajo como terminado sin esta evidencia.

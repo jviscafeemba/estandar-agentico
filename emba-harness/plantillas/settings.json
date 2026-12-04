@@ -3,13 +3,19 @@
     "emba-local": {
       "source": {
         "source": "directory",
-        "path": "<ruta absoluta al marketplace, p. ej. C:/Users/<usuario>/Proyectos/poc-agentico>"
+        "path": "<ruta absoluta al repositorio del método, p. ej. C:/Users/<usuario>/Proyectos/poc-agentico>"
+      }
+    },
+    "emba-brain": {
+      "source": {
+        "source": "directory",
+        "path": "<ruta absoluta a la copia local del brain privado, p. ej. C:/Users/<usuario>/Proyectos/emba-brain>"
       }
     }
   },
   "enabledPlugins": {
     "emba-harness@emba-local": true,
-    "emba-empresa@emba-local": true
+    "emba-empresa@emba-brain": true
   },
   "permissions": {
     "deny": [

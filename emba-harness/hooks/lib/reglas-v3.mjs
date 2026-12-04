@@ -108,6 +108,7 @@ export const CONTROL = [
   ".claude/protegidos.txt",
   ".claude/salida-permitida.txt",
   ".claude/ajustes-harness.txt",
+  ".claude/ajustes-harness.local.txt", // 0.6.0: piezas apagadas en la máquina de la persona
   ".emba/pruebas-autorizadas.txt",
   ".emba/creados-por-agente.txt",
   ".emba/rama-listas.txt",
