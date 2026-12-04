@@ -34,6 +34,7 @@
 | Versión | Fecha | Falla que resuelve | Aprobó |
 | --- | --- | --- | --- |
 | 0.4.4 | 03/12/2026 | Seguridad: en modo automático una autorización de pruebas se aprobó sola (C-14), y la salida por `WebSearch`, artefactos y herramientas MCP no tenía control | Joaquín, 03/12/2026: «Haz lo que recomiendas» |
+| 0.4.5 | 04/12/2026 | Seguridad: huecos que la propuesta 1.1 dejó para el próximo parche (herramientas de la app y acciones del navegador integrado sin control de salida, configuración de Claude Code sin proteger, línea `merge`, listas de pruebas que no se vaciaban, hooks que dejaban pasar si fallaban) | Joaquín, 04/12/2026: aprobó seguir con el parche en la sesión de análisis del método; unir el PR, con su OK en el chat |
 
 ## Mejoras anotadas para la revisión
 

@@ -35,9 +35,11 @@ test("bloquear-comandos deja pasar un comando normal sin registrar nada", () => 
   assert.equal(r.status, 0);
 });
 
-test("una entrada ilegible no bloquea", () => {
+// 0.4.5: falla cerrada. Hasta la 0.4.4 una entrada ilegible dejaba pasar la acción.
+test("una entrada ilegible bloquea (falla cerrada)", () => {
   const r = spawnSync(process.execPath, [join(HOOKS, "bloquear-secretos.mjs")], { input: "no es json", encoding: "utf8" });
-  assert.equal(r.status, 0);
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /falla cerrada/);
 });
 
 test("registrar-metricas suma los tokens del transcript", () => {

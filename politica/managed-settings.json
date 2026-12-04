@@ -28,7 +28,9 @@
       "Edit(**/.emba/creados-por-agente.txt)",
       "Edit(**/.claude/settings.json)",
       "Edit(**/.claude/settings.local.json)",
-      "Edit(**/.mcp.json)"
+      "Edit(**/.mcp.json)",
+      "Edit(**/.claude/carriles.yaml)",
+      "Edit(**/.emba/rama-listas.txt)"
     ],
     "disableBypassPermissionsMode": "disable",
     "disableAutoMode": "disable"
