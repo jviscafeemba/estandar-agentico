@@ -32,6 +32,16 @@
   siguen con la 1.0 (harness 0.4.6) hasta que la 1.1 esté probada.
 - La regla de abajo queda como historia.
 
+## Decisiones de la 1.1
+
+Las decide Joaquín Viscafe en el chat de la sesión de análisis del método; el detalle de cada una está en
+`docs/propuesta-metodo-1.1.html`, sección «Decisiones».
+
+| # | Fecha | Decisión | Pendiente para cumplirla |
+| --- | --- | --- | --- |
+| 1 | 04/12/2026 | Se quita el congelamiento de la 1.0 | — |
+| 2 | 04/12/2026 | El brain de empresa real va a un repositorio privado aparte; el público queda con normas genéricas y ejemplos | Crear el repositorio privado, mover lo real y apuntar el harness a su copia local |
+
 ## Regla de congelamiento (19/11/2026 a 04/12/2026)
 
 1. El método no cambia por mejoras. Solo se publica un parche (0.4.x) si una falla **bloquea** el trabajo de un
