@@ -1,5 +1,26 @@
 # Cambios de emba-harness
 
+## 0.4.6 · 04/12/2026 · hooks de control que fallan cerrados
+
+Cierra lo que la 0.4.5 dejó «sin cerrar». Joaquín Viscafe aprobó abrir el PR el 04/12/2026; unir, con su OK en el chat.
+
+- **Falla:** si un hook de control no arrancaba (falta Node) o se caía antes de `leerEntrada` con una salida distinta
+  de 2, Claude Code dejaba seguir la acción.
+- **Arreglo:** los 5 hooks de `PreToolUse` llevan `"onFailure": "block"` en `hooks/hooks.json`. El de métricas
+  (Stop) no: en Stop no debe frenar el turno.
+- **Comprobado** con Claude Code 2.1.330 (`claude -p`, hooks en Git Bash, carpetas aisladas, 04/12/2026):
+
+  | Caso | Sin `onFailure` | Con `"block"` |
+  | --- | --- | --- |
+  | El programa del hook no existe (como sin Node) | la acción pasa | se bloquea |
+  | El hook sale con 1 | la acción pasa | se bloquea |
+
+- **Efecto:** un error de programación en un hook de control ahora frena al agente en vez de dejarlo seguir sin
+  control. El agente lo ve como «hook error … blocking because onFailure is "block"» y debe avisar a la persona.
+- **Versión mínima de Claude Code: 2.1.295.** Sin verificar qué hace una versión anterior con la clave
+  `onFailure`. Si Git Bash no está, Claude Code corre los hooks en PowerShell y bloquea igual todo lo que no sale con
+  0 o 2.
+
 ## 0.4.5 · 04/12/2026 · parche de seguridad del método 1.0
 
 Parche dentro del congelamiento, por **riesgo de seguridad** (regla 1 de `docs/metodo-1.0.md`). Cierra en código los
