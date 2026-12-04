@@ -7,8 +7,8 @@ description: Mirada al producto del flujo EMBA. Levanta la app, saca capturas de
 
 `<harness>` es la raíz del plugin: dos niveles arriba del directorio base de esta skill.
 
-> **Pieza apagable (0.5.0):** si el contexto del harness dice que «diseno-y-mirada» está apagada en este proyecto, salteá esta skill salvo en el primer cambio con pantallas del proyecto (ese no se salta nunca) y
-> anotalo en la sección «Piezas apagadas» del PR.
+> **Pieza apagable (0.6.0):** si el contexto del harness dice que «diseno-y-mirada» está apagada en esta máquina, salteá esta skill salvo en el primer cambio con pantallas del proyecto (ese no se salta nunca).
+> La persona la apagó en su máquina: no hace falta anotarlo en el PR.
 
 Las pruebas dicen si la app hace lo que la spec pide; no dicen si se ve bien ni si una persona entendería la
 pantalla. En el piloto de ai-desempeno la app pasó 365 pruebas y no tenía ningún estilo (P-029). En la corrida 1 de

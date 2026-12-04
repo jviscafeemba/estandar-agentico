@@ -7,8 +7,7 @@ description: Revisión independiente del flujo EMBA. Usar cuando un cambio ya es
 
 El autor no aprueba su propio trabajo: el agente sobrevalora lo que acaba de hacer.
 
-> **Pieza apagable (0.5.0):** si el contexto del harness dice que «revision-por-agente» está apagada en este proyecto, no lances el agente revisor: la revisión la hace la persona que aprueba el PR y
-> anotalo en la sección «Piezas apagadas» del PR.
+> **Pieza apagable (0.6.0):** si el contexto del harness dice que «revision-por-agente» está apagada en esta máquina, no lances el agente revisor: la revisión la hace el desarrollador que aprueba el PR.
 
 1. Juntá: la ruta de la propuesta (`docs/cambios/...`), la rama y el comando para ver el diff
    (`git diff main...HEAD`).

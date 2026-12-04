@@ -14,7 +14,7 @@ description: Cierre de una fase o de un cambio grande en el flujo EMBA. Usar cua
    - la guía de pruebas manuales si hay pantallas o flujos nuevos;
    - `AGENTS.md` solo si apareció una regla que el agente no puede deducir del código **y** no se puede
      convertir en prueba o hook. Mantenelo bajo 150 líneas.
-3. Si «lecciones» está apagada (0.5.0, perfil autónomo), saltá este paso y anotalo en el PR.
+3. Si el contexto del harness dice que «lecciones» está apagada en esta máquina (0.6.0), saltá este paso.
    Buscá correcciones repetidas: algo que una persona tuvo que corregirle al agente dos o más veces.
    - Si es propio del proyecto → prueba o regla en `AGENTS.md`.
    - Si es transversal → escribí una lección candidata en **`docs/lecciones-candidatas/L-<tema>.md` del

@@ -1,0 +1,26 @@
+# .claude/ajustes-harness.local.txt (0.6.0, método 1.2): lo escribe una PERSONA, en SU máquina.
+# - No va a git: la plantilla de .gitignore lo excluye. No queda registro en el PR.
+# - Es archivo de control: el agente no lo puede escribir (si pudiera, se apagaría las piezas solo).
+# - Sin este archivo, todo está encendido.
+#
+# Una línea «apagar <pieza>» apaga una pieza no crítica del método solo en esta máquina:
+#
+#   modo-automatico      el hook modo-automatico deja usar el modo automático. Con la pieza encendida, la sesión en
+#                        modo automático se bloquea: en ese modo nadie ve los diálogos de confirmación (C-14).
+#                        Autorizar una prueba sigue pidiendo una persona: en modo automático se bloquea igual.
+#   dialogo-habilidades  el agente lanza proponer-cambio, revisar, cerrar-fase y nuevo-proyecto sin el diálogo de
+#                        confirmación de la app
+#   pruebas-protegidas   proteger-pruebas no bloquea pruebas (los archivos de control siguen protegidos)
+#   revision-por-agente  revisar no lanza el agente revisor; revisa el desarrollador que aprueba
+#   chequeos-ocultos     sin verificación oculta ni revisor de spec (OpenSpec)
+#   diseno-y-mirada      sin disenar-interfaz ni mirar-producto, salvo en el primer cambio con pantallas
+#   carriles             el hook de carriles no limita
+#   metricas             no se registran los tokens por turno (los bloqueos sí)
+#   lecciones            cerrar-fase no propone lecciones
+#
+# El núcleo no se apaga: secretos, comandos-peligrosos, salida-de-la-maquina, archivos-de-control,
+# modo-sin-permisos, aprobacion-para-unir. Una línea que lo nombre se ignora y se avisa al empezar la sesión.
+#
+# Ejemplo:
+# apagar dialogo-habilidades
+# apagar carriles
