@@ -7,7 +7,7 @@ fuentes: ["norma interna de numeración (ejemplo de la prueba de concepto)"]
 ---
 # Documentos fiscales
 
-> Contenido de ejemplo para la prueba de concepto.
+> Contenido **ficticio** de ejemplo para las demos de este repositorio (`proyectos/demo-facturas`).
 
 ## Número de factura
 

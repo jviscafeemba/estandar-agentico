@@ -1,19 +1,17 @@
 ---
 dueño: negocio-finanzas
 estado: ejemplo
-revisado: 2026-10-29
+revisado: 2026-12-04
 vence: 2027-04-27
 fuentes: ["entrevista con el área de finanzas (ejemplo de la prueba de concepto)"]
 ---
 # Glosario de negocio
 
-> Contenido de ejemplo para la prueba de concepto. El dueño de negocio lo valida antes de usarlo como norma.
+> Contenido **ficticio** de ejemplo para las demos de este repositorio (`proyectos/demo-*`). El glosario real de la
+> empresa está en su brain privado.
 
 | Término | Significado | No confundir con |
 | --- | --- | --- |
-| Empresa | Persona jurídica del grupo, con su propia contabilidad | Base (una empresa puede tener una base por ERP) |
-| Base | Base de datos de una empresa en el ERP | Empresa |
-| Consumidor | Sistema que llama a una API interna | Usuario (persona) |
 | Factura | Documento fiscal emitido a un cliente, con NIT | Nota de venta (sin valor fiscal) |
 | Monto en Bs | Importe en bolivianos, 2 decimales | Importe en USD |
 | Almacén | Ubicación física de inventario con su propio código | Bodega lógica del ERP |
