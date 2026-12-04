@@ -1,7 +1,6 @@
 ---
 name: proponer-cambio
 description: Primer paso del flujo EMBA. Usar cuando el usuario pida una funcionalidad, un cambio de comportamiento o una corrección no trivial, antes de tocar código. Produce una propuesta escrita que cita requerimientos y ADR y espera aprobación.
-disable-model-invocation: true
 ---
 
 # Proponer un cambio
@@ -39,7 +38,8 @@ No escribas código en este paso.
    - **Fuera de alcance**. Incluye lo que el usuario esperaría y la spec no cubre, con su pendiente P-0nn o
      pregunta Q-0nn.
    - **Riesgos**: datos, seguridad, integraciones, irreversibilidad.
-5. En nivel 3, o si la spec la va a implementar otra sesión, lanzá el agente `revisor-spec` de este plugin. Pasale
+5. Si «chequeos-ocultos» está apagada (0.5.0, perfil autónomo), no lances `revisor-spec` y anotalo en el PR.
+   En nivel 3, o si la spec la va a implementar otra sesión, lanzá el agente `revisor-spec` de este plugin. Pasale
    solo la ruta de la spec, el número de ronda y, si el cambio depende de otro ya unido, su rama. Corregí los graves
    y hacé commit de la spec antes de cada ronda siguiente. **Máximo 3 rondas** (0.4.3):
    - en las rondas 2 y 3, pasale también el commit de la ronda anterior: revisa solo lo corregido, no la spec entera;

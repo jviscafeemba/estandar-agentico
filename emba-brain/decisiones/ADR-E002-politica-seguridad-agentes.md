@@ -8,7 +8,7 @@ fuentes: ["informe Estándar agéntico EMBA, 29/10/2026"]
 # ADR-E002 — Política de seguridad para agentes
 
 **Decisión.** Los controles de seguridad no dependen de la versión del plugin de cada proyecto: van en la
-política administrada de la organización (`politica/managed-settings.json`) y se repiten en CI.
+política administrada de la organización (`politica/guiado/managed-settings.json` o `politica/autonomo/managed-settings.json`, según el perfil de la persona) y se repiten en CI.
 
 Controles del día 1:
 1. Lectura y escritura de `.env*` y `secrets/` negadas (política + hook con pruebas).

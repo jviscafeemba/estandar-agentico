@@ -1,12 +1,14 @@
 ---
 name: revisar
 description: Revisión independiente del flujo EMBA. Usar cuando un cambio ya está verificado y antes del PR. Delega en el agente revisor, que no vio la implementación, para que juzgue el diff contra la propuesta, los ADR y los requerimientos.
-disable-model-invocation: true
 ---
 
 # Revisión independiente
 
 El autor no aprueba su propio trabajo: el agente sobrevalora lo que acaba de hacer.
+
+> **Pieza apagable (0.5.0):** si el contexto del harness dice que «revision-por-agente» está apagada en este proyecto, no lances el agente revisor: la revisión la hace la persona que aprueba el PR y
+> anotalo en la sección «Piezas apagadas» del PR.
 
 1. Juntá: la ruta de la propuesta (`docs/cambios/...`), la rama y el comando para ver el diff
    (`git diff main...HEAD`).

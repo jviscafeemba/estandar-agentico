@@ -1,7 +1,6 @@
 ---
 name: cerrar-fase
 description: Cierre de una fase o de un cambio grande en el flujo EMBA. Usar cuando se termina una fase, se une un PR importante o el usuario pide la retro. Actualiza la documentación del proyecto y propone lecciones para el brain de empresa.
-disable-model-invocation: true
 ---
 
 # Cerrar una fase
@@ -15,7 +14,8 @@ disable-model-invocation: true
    - la guía de pruebas manuales si hay pantallas o flujos nuevos;
    - `AGENTS.md` solo si apareció una regla que el agente no puede deducir del código **y** no se puede
      convertir en prueba o hook. Mantenelo bajo 150 líneas.
-3. Buscá correcciones repetidas: algo que una persona tuvo que corregirle al agente dos o más veces.
+3. Si «lecciones» está apagada (0.5.0, perfil autónomo), saltá este paso y anotalo en el PR.
+   Buscá correcciones repetidas: algo que una persona tuvo que corregirle al agente dos o más veces.
    - Si es propio del proyecto → prueba o regla en `AGENTS.md`.
    - Si es transversal → escribí una lección candidata en **`docs/lecciones-candidatas/L-<tema>.md` del
      proyecto** (no en el brain de empresa: desde una sesión de proyecto no se escribe ahí), con front-matter

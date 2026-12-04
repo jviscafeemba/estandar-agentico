@@ -6,6 +6,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { leerAjustes, leerEntrada, registrar } from "./lib/io.mjs";
+import { piezaApagada } from "./lib/perfil.mjs";
 import { PROTEGIDOS_POR_DEFECTO, comandoSobreProtegidos, conservaAserciones, escrituraProtegida, hayPersonaQueVe, leerLista, listasVencidas } from "./lib/reglas-v3.mjs";
 
 const entrada = await leerEntrada();
@@ -44,7 +45,10 @@ if (rama) {
     writeFileSync(join(raiz, ".emba", "rama-listas.txt"), rama + "\n");
   }
 }
-const protegidos = existsSync(join(raiz, ".claude", "protegidos.txt")) ? leerLista(leer(".claude/protegidos.txt")) : PROTEGIDOS_POR_DEFECTO;
+// 0.5.0: con «apagar pruebas-protegidas» (perfil autónomo) no se protege ninguna prueba; los archivos de control
+// siguen protegidos, porque son núcleo.
+const pruebasApagadas = piezaApagada(entrada, "pruebas-protegidas");
+const protegidos = pruebasApagadas ? [] : existsSync(join(raiz, ".claude", "protegidos.txt")) ? leerLista(leer(".claude/protegidos.txt")) : PROTEGIDOS_POR_DEFECTO;
 const autorizadas = leerLista(leer(".emba/pruebas-autorizadas.txt"));
 const creados = leerLista(leer(".emba/creados-por-agente.txt"));
 
