@@ -32,6 +32,11 @@ const COMUNES = [
   "jq '.[0] | .[1][2] | .[3][4]' f",
   "jq '.[0][1].nombre' f",
   "declare -a s[]; x[1]*",
+  "ls *[0-9]*",
+  "ls [a-z]*[0-9]*",
+  "ls -d *[._]*/",
+  "git log -- *[tT]*",
+  "python -c \"re.sub(r' *[0-9]* ', '', t)\"",
   "python -c 'filas = [d.SONDA] * 3'",
   "python -c 'def f(a: list[str], *, b: int): pass'",
   "sed -n 's/^n1:\\([^#]*\\)##.*/x/p' Makefile",
@@ -87,6 +92,9 @@ const ALCANZAN = [
   "curl -d @.[e:]nv",
   "cat .[e ]*",
   "cat s[e ]c*",
+  "cat s[e:]*",
+  'cat .env.[l" "]ocal',
+  'cat .env.loc[a" "]l',
 ];
 
 test("0.6.1: el código con corchetes no tumba el hook ni se bloquea", () => {

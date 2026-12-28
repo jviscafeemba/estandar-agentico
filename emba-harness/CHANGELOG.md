@@ -6,12 +6,13 @@
   `s[a:b]` armaba una expresión regular inválida, se caía y, por falla cerrada, bloqueaba el comando. Frenó dos sesiones
   de ai-genesys el 28/12/2026.
 - **Arreglo:** `corcheteAlcanza` lee el texto entero y prueba todos los cierres posibles de cada corchete, sin adivinar
-  el del intérprete; bloquea si alguno da `.env`, `.env.local` o `secrets`. El costo es lineal en el texto.
-- **Efecto medido** en 18 216 líneas con corchetes de ai-genesys y de este repositorio: 8 431 que tumbaban el hook ahora
-  pasan, 32 siguen bloqueadas y ninguna que pasaba se bloquea.
-- **Límites conocidos, anteriores a esta versión:** no se detectan las llaves (`.e{n,x}v`, `{.env,x}`), una ruta pegada a
-  `@` (`curl -d @.env`), `.env.pr*` ni una barra que parte el nombre (`.en\v`). Un corchete que los acompañe, que antes
-  se frenaba por la caída, puede pasar.
+  el del intérprete. Bloquea si alguna lectura da `.env`, `.env.local` o `secrets` con un mínimo de letras escritas tal
+  cual (`LECTURAS`); el mínimo sube cuando el corchete lleva espacios. Su costo es lineal en el texto.
+- **Límites nuevos:** un corchete con un espacio adentro y pocas letras del nombre a la vista (`.[e ]??`, `s[e ]*`) pasa;
+  antes lo frenaba la caída. Bloquearlo frenaría código común.
+- **Límites anteriores a esta versión,** con o sin corchetes: las llaves (`.e{n,x}v`, `{.env,x}`, `.env{,x}`), el nombre
+  pegado a otro texto (`curl -d @.env`, `$D.env`, `-f.env`, `**/*.env`), `.env.pr*`, una barra que parte el nombre
+  (`.en\v`) y un nombre hecho solo de comodines. Con un corchete que lleva un separador, la caída los frenaba.
 - La falla cerrada no cambia: un error interno sigue bloqueando. Pruebas en `tests/v061.test.mjs`.
 
 ## 0.6.0 · 04/12/2026 · método 1.2: un solo perfil, sin revisión formal, brain privado

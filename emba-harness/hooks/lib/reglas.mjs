@@ -45,7 +45,7 @@ const CIERRA_PALABRA = /[\s\\/'"=:;|&<>(),}]/;
 // corchete; `sin[t]`, sin corchetes todavía; -1 si no hay ninguna. Puntos: lo que está escrito tal cual (LETRA, ASTERISCO).
 // ancho: el corchete puede contener espacios. sufijo: vale nombre.algo (.env.production), sin contar los ejemplos.
 const LETRA = 10;
-const ASTERISCO = 9; // casi una letra, pero solo asteriscos y corchetes nunca llegan al mínimo de una
+const ASTERISCO = 9; // solo en las lecturas anchas; en las otras vale 0: «ls *[0-9]*» no escribe ninguna letra del nombre
 const mas = (v, n) => (v < 0 ? -1 : Math.min(v + n, 999));
 function corcheteAlcanza(texto, nombre, { ancho = false, sufijo = false, minimo }) {
   const largo = nombre.length;
@@ -62,7 +62,7 @@ function corcheteAlcanza(texto, nombre, { ancho = false, sufijo = false, minimo 
     if (c === "[") {
       for (let t = 0; t < largo; t++) con[t] = trasCierre[t + 1];
     } else if (c === "*" && !sufijo) {
-      const vale = texto[i + 1] === "*" ? 0 : ASTERISCO;
+      const vale = !ancho || texto[i + 1] === "*" ? 0 : ASTERISCO;
       for (const [f, sig] of [[con, conSig], [sin, sinSig]])
         for (let t = largo; t >= 0; t--) f[t] = Math.max(mas(sig[t], vale), t < largo ? f[t + 1] : -1);
     } else if (c !== undefined) {
@@ -90,6 +90,7 @@ const LECTURAS = [
   [".env", { minimo: LETRA + ASTERISCO, ancho: true }],
   [".env", { minimo: 2 * LETRA, ancho: true, sufijo: true }],
   [".env.local", { minimo: LETRA }],
+  [".env.local", { minimo: 5 * LETRA, ancho: true }],
   ["secrets", { minimo: LETRA }],
   ["secrets", { minimo: 2 * LETRA + ASTERISCO, ancho: true }],
 ];
