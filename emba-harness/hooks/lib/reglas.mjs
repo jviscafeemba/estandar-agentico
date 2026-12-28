@@ -29,21 +29,89 @@ export function sinHeredocs(comando) {
 }
 
 function comodinARegex(segmento) {
-  const cuerpo = segmento.replace(/[.+^${}()|]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".");
+  const cuerpo = segmento.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*+/g, ".*").replace(/\?/g, ".");
   return new RegExp(`^${cuerpo}$`, "i");
 }
 
+const SEPARADOR = /[\s\\/'"=:;|&<>(),]/;
+const ABRE_PALABRA = /[\s\\/'"=:;|&<>(),{@]/;
+const CIERRA_PALABRA = /[\s\\/'"=:;|&<>(),}]/;
+
+// 0.6.1: ¿alguna palabra con corchetes puede ser `nombre`? Cortar por separadores partía «s[a:b]» en «s[a», una regex
+// inválida que tumbaba el hook, y «.[e:]nv», que sí alcanza .env, en dos pedazos. Dónde cierra un corchete depende de
+// comillas, escapes y del intérprete (bash, PowerShell, Glob), y aquí las comillas ya no están: ante la duda vale por
+// un carácter hasta CUALQUIER ] posterior. Va del final al principio con una casilla por letra del nombre, así que el
+// costo es lineal en el texto. `con[t]` = puntos de la mejor lectura desde i que completa nombre[t…] y pasa por un
+// corchete; `sin[t]`, sin corchetes todavía; -1 si no hay ninguna. Puntos: lo que está escrito tal cual (LETRA, ASTERISCO).
+// ancho: el corchete puede contener espacios. sufijo: vale nombre.algo (.env.production), sin contar los ejemplos.
+const LETRA = 10;
+const ASTERISCO = 9; // solo en las lecturas anchas; en las otras vale 0: «ls *[0-9]*» no escribe ninguna letra del nombre
+const mas = (v, n) => (v < 0 ? -1 : Math.min(v + n, 999));
+function corcheteAlcanza(texto, nombre, { ancho = false, sufijo = false, minimo }) {
+  const largo = nombre.length;
+  const fila = () => new Array(largo + 1).fill(-1);
+  let [con, conSig, sin, sinSig] = [fila(), fila(), fila(), fila()];
+  const trasCierre = fila(); // la mejor lectura que empieza justo después de un ]
+  for (let i = texto.length; i >= 0; i--) {
+    const c = texto[i];
+    if (!ancho && c !== undefined && /\s/.test(c)) trasCierre.fill(-1);
+    con.fill(-1);
+    sin.fill(-1);
+    const termina = sufijo ? c === "." && !SUFIJO_EJEMPLO.test(texto.slice(i, i + 9)) : c === undefined || CIERRA_PALABRA.test(c);
+    if (termina) sin[largo] = 0;
+    if (c === "[") {
+      for (let t = 0; t < largo; t++) con[t] = trasCierre[t + 1];
+    } else if (c === "*" && !sufijo) {
+      const vale = !ancho || texto[i + 1] === "*" ? 0 : ASTERISCO;
+      for (const [f, sig] of [[con, conSig], [sin, sinSig]])
+        for (let t = largo; t >= 0; t--) f[t] = Math.max(mas(sig[t], vale), t < largo ? f[t + 1] : -1);
+    } else if (c !== undefined) {
+      for (let t = 0; t < largo; t++) {
+        if (c !== "?" && c !== nombre[t]) continue;
+        const vale = c === "?" ? 0 : LETRA;
+        con[t] = mas(conSig[t + 1], vale);
+        sin[t] = mas(sinSig[t + 1], vale);
+      }
+    }
+    const empieza = i === 0 || ABRE_PALABRA.test(texto[i - 1]);
+    // Como en el shell, un comodín no alcanza el punto inicial: tiene que estar escrito.
+    if (empieza && con[0] >= minimo && (nombre[0] !== "." || c === ".")) return true;
+    if (i > 0 && texto[i - 1] === "]") for (let t = 0; t <= largo; t++) trasCierre[t] = Math.max(trasCierre[t], con[t], sin[t]);
+    [con, conSig, sin, sinSig] = [conSig, con, sinSig, sin];
+  }
+  return false;
+}
+const SUFIJO_EJEMPLO = new RegExp(String.raw`^\.${EJEMPLO}`, "i");
+
+// Cuánto tiene que estar escrito tal cual sube cuando la lectura es más forzada: si no, código con muchos corchetes
+// («.[0] | .[1][2]», «d[a][b]») se leería como un nombre protegido.
+const LECTURAS = [
+  [".env", { minimo: LETRA }],
+  [".env", { minimo: LETRA + ASTERISCO, ancho: true }],
+  [".env", { minimo: 2 * LETRA, ancho: true, sufijo: true }],
+  [".env.local", { minimo: LETRA }],
+  [".env.local", { minimo: 5 * LETRA, ancho: true }],
+  ["secrets", { minimo: LETRA }],
+  ["secrets", { minimo: 2 * LETRA + ASTERISCO, ancho: true }],
+];
+
 // Un segmento con comodines que podría resolverse a .env o a secrets (cat .e*, ls secr?ts).
 function comodinAlcanzaSecreto(texto) {
-  const segmentos = texto.split(/[\s\\/'"=:;|&<>(),]+/).filter((s) => /[*?\[]/.test(s));
-  return segmentos.some((s) => {
+  const segmentos = texto.split(new RegExp(`${SEPARADOR.source}+`)).filter((s) => /[*?\[]/.test(s));
+  const porSegmento = segmentos.some((s) => {
     if (s.includes("[")) s = s.replace(/\[[^\]]*\]/g, "?");
+    // Fuera de los *, más caracteres que «.env.local» no pueden coincidir (y una regex enorme tumbaría el hook).
+    if (s.replace(/\*/g, "").length > ".env.local".length) return false;
     const re = comodinARegex(s);
     const literal = s.replace(/[*?]/g, "");
     const tocaEntorno = s.startsWith(".") && (re.test(".env") || re.test(".env.local"));
     const tocaSecretos = literal.length > 0 && re.test("secrets");
     return tocaEntorno || tocaSecretos;
   });
+  if (porSegmento) return true;
+  if (!texto.includes("[")) return false;
+  const minusculas = texto.toLowerCase();
+  return LECTURAS.some(([nombre, opciones]) => corcheteAlcanza(minusculas, nombre, opciones));
 }
 
 function textosRevisables(herramienta, entrada) {
