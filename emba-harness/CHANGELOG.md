@@ -1,5 +1,19 @@
 # Cambios de emba-harness
 
+## 0.6.1 · 28/12/2026 · el hook de secretos no se cae con corchetes
+
+- **Error:** `bloquear-secretos.mjs` cortaba el texto por separadores antes de emparejar los corchetes. Con código como
+  `s[a:b]` armaba una expresión regular inválida, se caía y, por falla cerrada, bloqueaba el comando. Frenó dos sesiones
+  de ai-genesys el 28/12/2026.
+- **Arreglo:** `corcheteAlcanza` lee el texto entero y prueba todos los cierres posibles de cada corchete, sin adivinar
+  el del intérprete; bloquea si alguno da `.env`, `.env.local` o `secrets`. El costo es lineal en el texto.
+- **Efecto medido** en 18 216 líneas con corchetes de ai-genesys y de este repositorio: 8 431 que tumbaban el hook ahora
+  pasan, 32 siguen bloqueadas y ninguna que pasaba se bloquea.
+- **Límites conocidos, anteriores a esta versión:** no se detectan las llaves (`.e{n,x}v`, `{.env,x}`), una ruta pegada a
+  `@` (`curl -d @.env`), `.env.pr*` ni una barra que parte el nombre (`.en\v`). Un corchete que los acompañe, que antes
+  se frenaba por la caída, puede pasar.
+- La falla cerrada no cambia: un error interno sigue bloqueando. Pruebas en `tests/v061.test.mjs`.
+
 ## 0.6.0 · 04/12/2026 · método 1.2: un solo perfil, sin revisión formal, brain privado
 
 Construye el método 1.2 (`docs/metodo-1.0.md`, sección «Método 1.2»). Lo decidió Joaquín Viscafe el 04/12/2026, en el
